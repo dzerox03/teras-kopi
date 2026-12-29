@@ -4,4 +4,13 @@ Game simulasi barista berbahasa Indonesia. Seduh kopi, layani pelanggan, dan kem
 
 Mainkan: https://dzerox03.github.io/teras-kopi/
 
-Seluruh game ada di `index.html`, tanpa proses build. Kemajuan tersimpan di peramban masing-masing pemain.
+Tanpa proses build. Kemajuan tersimpan di peramban masing-masing pemain.
+
+## Isi berkas
+
+- `index.html`: permainan, cerita, dan tampilan.
+- `seni.js`: ilustrasi dan animasi (SVG dan CSS, tanpa berkas gambar).
+- `suara.js`: musik, suasana, efek, dan narasi.
+- `media/`: berkas suara. Harus ikut disalin bersama `index.html`.
+
+Musik dan efek suara disintesis khusus untuk game ini. Narasi cerita dibacakan suara sintetis dari model Supertonic 3 (Supertone Inc.), bukan rekaman orang.
