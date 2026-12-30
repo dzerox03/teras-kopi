@@ -67,7 +67,7 @@ function drawScene(){if(!S)return;const buka=S.phase=='open',q=buka?S.queue.slic
  suaraKini()}
 /* pelanggan yang pergi: hati atau bintang kalau puas, awan kelabu kalau kecewa */
 function jalanPergi(c,x){const s=c.hasil??0,g=document.createElementNS('http://www.w3.org/2000/svg','g'),puas=s>=4;g.innerHTML=person({...c.l,e:s?puas?'senang':'':'sedih'},x,214,.98,'pergi',`--dx:${x>200?360:-360}px`)+`<g transform="translate(${x} 88)"><g class="emot">${!s?'<path d="M-14 4q-8-12 4-14q4-10 14-4q12 0 8 12q-2 6-10 6H-8q-6 0-6 0Z" fill="#6d7c85"/><path d="M-4 0l8 8M4 0l-8 8" stroke="#fffaf0" stroke-width="3" stroke-linecap="round" transform="translate(0 -8)"/>':s>=4.5?'<path d="M0 12C-22-4-14-20 0-9C14-20 22-4 0 12Z" fill="#d9523a"/><path d="M-8-9q-4 2-3 7" stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none" stroke-linecap="round"/>':s>=3.5?'<path d="M0-14L4-4 15-4 6 3 9 13 0 7-9 13-6 3-15-4-4-4Z" fill="#d9a441"/>':'<circle r="12" fill="#fffaf0"/><path d="M-5-2v1M5-2v1M-5 5H5" stroke="#35211a" stroke-width="3" stroke-linecap="round"/>'}</g></g>`;$('Lp').append(g);setTimeout(()=>g.remove(),1700)}
-function toast(t){const e=document.createElement('div');e.className='pop';e.textContent=t;e.style.top=(10+$('pops').childElementCount*17)+'%';$('pops').append(e);setTimeout(()=>e.remove(),2800)}
+function toast(t){const e=document.createElement('div');e.className='pop';e.textContent=t;e.style.top=(10+($('pops').childElementCount%4)*17)+'%';$('pops').append(e);setTimeout(()=>e.remove(),2800)}
 /* koin melompat ke kas di atas layar */
 let kasLama=null;
 function denyutKas(){const h=$('hc');if(kasLama!=null&&S.cash!=kasLama){const naik=S.cash>kasLama;h.classList.remove('naik','turun');void h.offsetWidth;h.classList.add(naik?'naik':'turun');if(naik&&S.phase=='open'){for(let i=0;i<5;i++){const c=document.createElement('i');c.className='koin';c.style.cssText=`--x:${(i-2)*16}px;animation-delay:${i*.07}s`;$('pops').append(c);setTimeout(()=>c.remove(),1300)}}}kasLama=S.cash}
@@ -79,7 +79,7 @@ function gantiHari(n){const e=document.createElement('div');e.className='hari';e
 let tundaan=null;
 function kartuBabak(ch){$('kartu')?.remove();const e=document.createElement('button');e.id='kartu';e.setAttribute('aria-label',`Babak ${ch}, ${CH[ch].n}. Ketuk untuk lanjut`);
  e.innerHTML=`<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="pan">${backdrop(ch)}${person({...LOOK.pemain,e:'senang'},200,214,1.08)}${counter(ch,1)}</g></svg><span><small>Babak ${ch}</small><b>${CH[ch].n}</b></span>`;
- document.body.append(e);pesta(e,34);bunyi('babak',.9);const tutup=()=>{if(!e.isConnected||e.classList.contains('hilang'))return;e.classList.add('hilang');setTimeout(()=>e.remove(),450);const f=tundaan;tundaan=null;f?.()};e.onclick=tutup;setTimeout(tutup,4200)}
+ document.body.append(e);e.focus({preventScroll:true});pesta(e,34);bunyi('babak',.9);const tutup=()=>{if(!e.isConnected||e.classList.contains('hilang'))return;e.classList.add('hilang');setTimeout(()=>e.remove(),450);$('go')?.focus({preventScroll:true});const f=tundaan;tundaan=null;f?.()};e.onclick=tutup;setTimeout(tutup,4200)}
 
 /* ================= PANGGUNG CERITA ================= */
 /* latar cerita 400 x 240: [gambar belakang, gambar depan] */
@@ -118,7 +118,7 @@ const RUMAH={1:'kamar',2:'teras',3:'ruko',4:'flagship',5:'flagship'};
 function panggungDi(id,i){const l=PGG[id];if(l)return l.filter(x=>x[0]<=i).pop();
  const j={evt_heavy_rain:'hujan',evt_blackout:'malam',evt_chiller_issue:'malam',dilemma_staff_retention_dimas:'malam',tuntutan_senior:'sore'}[id]||'';return[0,j=='malam'&&S.ch==3?'rukomalam':RUMAH[S.ch],j,'pemasok']}
 /* siapa saja yang tampil di adegan ini, sesuai cabang ceritanya */
-function pemeran(L,telp){const r=[],t=w=>{if(w!=telp&&!r.includes(w))r.push(w)},jalan=l=>{for(const x of l){if(x[0]=='s')t(x[1]);else if(x[0]=='b')t(x[2][0]);else if(x[0]=='f'){const b=x.slice(1).find(b=>b[0].every(k=>S.flag[k])&&!b[1].some(k=>S.flag[k]))?.[2];if(b)jalan([b])}}};jalan(L);return r}
+function pemeran(L,telp){const r=[],t=w=>{if(w!=telp&&!r.includes(w))r.push(w)},jalan=l=>{for(const x of l){if(x[0]=='s')t(x[1]);else if(x[0]=='b'){t(x[2][0]);t(x[3][0])}else if(x[0]=='f'){const b=x.slice(1).find(b=>b[0].every(k=>S.flag[k])&&!b[1].some(k=>S.flag[k]))?.[2];if(b)jalan([b])}}};jalan(L);return r}
 const raut=t=>/basi|bocor|padam|gagal|error|sepi|rewel|kusut|takut|ragu|bingung|keluhan|komplain|telat|protes|mahal banget|kacau|khawatir|bakar duit|runtuh|sunyi|berat/i.test(t)?'cemas':/\?!|Gila|serius|Wah,|tembus|astaga/i.test(t)?'kaget':/!|haha|enak|makasih|terima kasih|selamat|senang|siap|keren|bagus|santai|jujur\./i.test(t)?'senang':'';
 /* isi panggung untuk satu langkah: siapa bicara, dan dengan raut apa */
 function gambarPanggung(c,L,x){const P=panggungDi(c.id,c.i),[b,f]=LATAR[P[1]](P[2]),siapa=x[0]=='s'?x[1]:'',telp=siapa&&siapa==P[3];let o=pemeran(L.slice(P[0]),P[3]);

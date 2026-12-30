@@ -28,7 +28,7 @@ function muat(url){if(simpanan.has(url)){const p=simpanan.get(url);simpanan.dele
  return p}
 /* berkas berulang punya 0,15 detik cadangan di kedua ujung, jadi sambungannya tidak terdengar */
 function putar(b,ke,vol,masuk){const s=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime;s.buffer=b;s.loop=true;s.loopStart=.15;s.loopEnd=.15+b.lama;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+masuk);s.connect(g).connect(ke);s.start(t,.15);return{s,g}}
-function henti(x,d){if(!x)return;const t=ac.currentTime;x.g.gain.cancelScheduledValues(t);x.g.gain.setTargetAtTime(0,t,d/3);x.s.stop(t+d*1.4)}
+function henti(x,d){if(!x)return;const t=ac.currentTime,v=x.g.gain.value;x.g.gain.cancelScheduledValues(t);x.g.gain.setValueAtTime(v,t);x.g.gain.setTargetAtTime(0,t,d/3);x.s.stop(t+d*1.4)}
 
 /* ---- musik dan suasana ---- */
 const LAMA={kamar:54.857156,teras:39.183688,ruko:46.829281,roastery:46.451625,kota:35.555562,tegang:43.636375,haru:51.891906,hujan:16,malam:16,pagi:16,kafe:22};
@@ -45,15 +45,15 @@ const EFEK={"tuk":[0.1,0.09],"pilih":[0.31,0.14],"bagus":[0.57,0.55],"sempurna":
 let dekat=null;
 function bunyi(n,v=1,laju=1,tunda=0){if(!au()||!EFEK[n])return;muat('media/efek.mp3').then(b=>{if(!ac||mute)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=laju;g.gain.value=v;s.connect(g).connect(bus.efek);s.start(ac.currentTime+tunda,EFEK[n][0],EFEK[n][1])}).catch(()=>{})}
 /* bunyi alat yang ditahan pemain (tuang, mesin, uap, drum); quiet() mematikannya */
-function desis(n,v,laju=1){if(!au())return;if(dekat?.n!=n){quiet();const x=dekat={n,v,laju};muat('media/efek.mp3').then(b=>{if(dekat!==x)return;const s=ac.createBufferSource(),g=ac.createGain(),[m,l]=EFEK[n];s.buffer=b;s.loop=true;s.loopStart=m;s.loopEnd=m+l;g.gain.value=0;s.connect(g).connect(bus.efek);s.start(0,m);x.s=s;x.g=g}).catch(()=>{})}
- if(dekat.g){dekat.g.gain.setTargetAtTime(v,ac.currentTime,.04);dekat.s.playbackRate.setTargetAtTime(laju,ac.currentTime,.05)}}
+function desis(n,v,laju=1){if(!au())return;if(dekat?.n!=n){quiet();const x=dekat={n,v,laju};muat('media/efek.mp3').then(b=>{if(dekat!==x)return;const s=ac.createBufferSource(),g=ac.createGain(),[m,l]=EFEK[n];s.buffer=b;s.loop=true;s.loopStart=m;s.loopEnd=m+l;s.playbackRate.value=x.laju;g.gain.value=0;s.connect(g).connect(bus.efek);s.start(ac.currentTime,m);x.s=s;x.g=g;g.gain.setTargetAtTime(x.v,ac.currentTime,.04)}).catch(()=>{})}else{dekat.v=v;dekat.laju=laju}
+ if(dekat?.g){dekat.g.gain.setTargetAtTime(v,ac.currentTime,.04);dekat.s.playbackRate.setTargetAtTime(laju,ac.currentTime,.05)}}
 function quiet(){const x=dekat;dekat=null;if(x?.g){x.g.gain.setTargetAtTime(0,ac.currentTime,.04);x.s.stop(ac.currentTime+.25)}}
 function tone(f,d=.14,v=.12,w=0,ty='sine'){const c=au();if(!c)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+w;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(bus.efek);o.start(t);o.stop(t+d)}
 const coin=()=>bunyi('kas');
 
 /* ---- narasi: tiap kalimat dicari lewat sidik "tokoh|teks", jadi teks yang diubah cukup tampil tanpa suara ---- */
 let naskah=null,ucap=null,nomor=0;
-function muatNaskah(){return naskah=naskah||fetch('media/narasi.json').then(r=>r.json()).catch(()=>{naskah=null;return{}})}
+function muatNaskah(){return naskah=naskah||fetch('media/narasi.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(()=>{naskah=null;return{}})}
 function sidik(s){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
  a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36)}
 /* selesai(true) kalau kalimatnya benar-benar dibacakan, selesai(false) kalau tidak ada suaranya */
