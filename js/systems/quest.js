@@ -39,6 +39,7 @@ const PENCAPAIAN=[
  ['keluarga','Seperti Keluarga','Empat pelanggan tetap menjadi Setia',()=>setiaKini()>=4],
  ['cerita','Pendengar yang Baik','Dengarkan seluruh cerita satu pelanggan tetap',()=>Object.keys(TETAP).some(k=>adegan(k)>2)],
  ['pilihan','Berani Memutuskan','Ambil 10 keputusan berbeda',()=>Object.keys(S.choices).length>=10],
+ ['riset','Penemu Rasa','Selesaikan 3 riset',()=>Object.keys(RISET).filter(mutuRiset).length>=3],
  ['seratus','Seratus Hari','Kedai bertahan 100 hari',()=>S.day>=100],
  ['tamat','Cerita yang Selesai','Capai salah satu akhir cerita',()=>!!S.end]];
 const setiaKini=()=>Object.keys(S.tetap).filter(k=>S.tetap[k].n&&tingkat(k).n=='Setia').length;
