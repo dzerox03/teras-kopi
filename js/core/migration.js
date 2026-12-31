@@ -27,7 +27,7 @@ function rapikan(o){const ada=Number.isFinite,obj=x=>!!x&&typeof x=='object'&&!A
  for(const k in o.tetap)if(!TETAP[k]||!obj(o.tetap[k])){salah('pelanggan');delete o.tetap[k]}else{const x=angka(o.tetap[k],{h:0,n:0,d:0},'pelanggan');angka(x,{l:loyalAwal(x.h)},'pelanggan');x.l=Math.min(100,Math.max(0,x.l));if(!('r'in x))x.r=[];if(!Array.isArray(x.r)){salah('pelanggan');x.r=[]}const r=x.r.filter(v=>obj(v)&&ada(v.d)&&ada(v.n)&&Array.isArray(v.a));if(r.length<x.r.length){salah('pelanggan');x.r=r}}
  for(const k of['tamu','antreT'])saring(k,x=>TETAP[x],'pelanggan');saring('queue',x=>MENU[x.m]&&ada(x.q)&&(!x.id||TETAP[x.id]),'pelanggan');
  saring('rev',x=>ada(x.s)&&typeof x.t=='string','ulasan');if(!o.rev.length)o.rev=f.rev;
- saring('fx',x=>ada(x.a)&&ada(x.b)&&ada(x.f),'lainnya');saring('later',x=>ada(x.d)&&ada(x.r),'lainnya');saring('hist',x=>ada(x.n)&&ada(x.d),'laporan');saring('cq',ada,'laporan');
+ saring('fx',x=>ada(x.a)&&ada(x.b)&&ada(x.f),'lainnya');saring('later',x=>ada(x.d)&&ada(x.r),'lainnya');saring('lanjut',x=>EVT[x.id]&&ada(x.d),'cerita');for(const k in o.choices)if(!obj(o.choices[k])||!ada(o.choices[k].d)){salah('cerita');delete o.choices[k]}saring('hist',x=>ada(x.n)&&ada(x.d),'laporan');saring('cq',ada,'laporan');
  saring('debt',x=>ada(x.left)&&ada(x.pay),'utang');if(o.loan&&!(ada(o.loan.amt)&&ada(o.loan.due))){salah('utang');o.loan=null}
  angka(o.mon,newMon(),'laporan');{const D=newDay(),n=fix.size;let kosong=0;for(const k in D)if(!(k in o.D)||Array.isArray(D[k])&&!Array.isArray(o.D[k])){kosong=1;o.D[k]=D[k]}angka(o.D,D,'laporan');if(o.phase=='report'&&(fix.size>n||kosong||!ada(o.D.net)))o.phase='prep'}
  if(!['prep','open','report'].includes(o.phase)||o.phase=='open'&&!obj(o.dm)){salah('hari');o.phase='prep';o.queue=[]}
