@@ -24,7 +24,7 @@ function rapikan(o){const ada=Number.isFinite,obj=x=>!!x&&typeof x=='object'&&!A
  angka(o.price,f.price,'menu');for(const m in o.sop){const s=o.sop[m];if(!MENU[m]||s&&!(BEANS[s.b]&&ada(s.q)&&ada(s.dose))){salah('menu');delete o.sop[m]}}
  for(const k in o.staff){const x=o.staff[k],d=STAFF[k];if(!d||!obj(x)){salah('staf');delete o.staff[k];continue}for(const n of['skill','wage'])if(!ada(x[n]))salah('staf');angka(x,{skill:d.skill,wage:d.wage,moral:80,stam:100},'staf');if('hd'in x&&!ada(x.hd))x.hd=o.day}
  for(const k in o.br){const x=o.br[k];if(!DIST[k]||!obj(x)||!['own','fr'].includes(x.t)){salah('cabang');delete o.br[k];continue}angka(x,{o:o.day,m:75},'cabang');if(!obj(x.st))x.st={};if(x.o<=o.day&&!ada(x.hd))x.hd=x.o;if('wc'in x&&!ada(x.wc)){salah('cabang');x.wc=0}}
- for(const k in o.tetap)if(!TETAP[k]||!obj(o.tetap[k])){salah('pelanggan');delete o.tetap[k]}else angka(o.tetap[k],{h:0,n:0,d:0},'pelanggan');
+ for(const k in o.tetap)if(!TETAP[k]||!obj(o.tetap[k])){salah('pelanggan');delete o.tetap[k]}else{const x=angka(o.tetap[k],{h:0,n:0,d:0},'pelanggan');angka(x,{l:loyalAwal(x.h)},'pelanggan');x.l=Math.min(100,Math.max(0,x.l));if(!('r'in x))x.r=[];if(!Array.isArray(x.r)){salah('pelanggan');x.r=[]}const r=x.r.filter(v=>obj(v)&&ada(v.d)&&ada(v.n)&&Array.isArray(v.a));if(r.length<x.r.length){salah('pelanggan');x.r=r}}
  for(const k of['tamu','antreT'])saring(k,x=>TETAP[x],'pelanggan');saring('queue',x=>MENU[x.m]&&ada(x.q)&&(!x.id||TETAP[x.id]),'pelanggan');
  saring('rev',x=>ada(x.s)&&typeof x.t=='string','ulasan');if(!o.rev.length)o.rev=f.rev;
  saring('fx',x=>ada(x.a)&&ada(x.b)&&ada(x.f),'lainnya');saring('later',x=>ada(x.d)&&ada(x.r),'lainnya');saring('hist',x=>ada(x.n)&&ada(x.d),'laporan');saring('cq',ada,'laporan');

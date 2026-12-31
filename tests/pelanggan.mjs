@@ -1,0 +1,26 @@
+/* Uji loyalitas pelanggan tetap. Jalankan: node tests/pelanggan.mjs
+   Butuh Playwright (npm i -g playwright). Memakai peramban kosong, jadi simpananmu sendiri aman. */
+import {createRequire} from 'node:module';import {execSync} from 'node:child_process';
+const muat=()=>{for(const d of[import.meta.url,execSync('npm root -g').toString().trim()+'/'])try{return createRequire(d)('playwright')}catch(e){}throw Error('Playwright belum terpasang')};
+const b=await muat().chromium.launch(),p=await b.newPage(),galat=[];p.on('pageerror',e=>galat.push(e.message));await p.goto(new URL('../index.html',import.meta.url).href);await p.waitForTimeout(200);
+/* tiap kasus berjalan di halaman dengan kedai Babak 2 hari ke-60 */
+const kasus={
+ 'pesanan persis menaikkan, seduhan buruk menurunkan':()=>{layani('rini',95);const a=loyal('rini');layani('rini',30);return a>40&&loyal('rini')<a},
+ 'harga mahal mengurangi, lebih terasa bagi yang peka harga':()=>{S.price.v60=Math.round(MENU.v60.price*1.3);S.price.aren=Math.round(MENU.aren.price*1.3);const w=layani('wati',95),r=layani('rini',95);return w.a.includes('harganya mahal')&&w.n<r.n&&w.n<0},
+ 'menunggu lama mengurangi':()=>layani('togar',95,.1).n<layani('togar',95,.9).n,
+ 'ditolak lewat tombol mengurangi dan tercatat':()=>{buka('slamet');ACT.no({i:0});return loyal('slamet')==35&&S.tetap.slamet.r[0].a[0]=='pesanannya ditolak'},
+ 'antrean saat kedai tutup mengurangi':()=>{buka('slamet');closeShop();return loyal('slamet')==35},
+ 'pelanggan biasa tidak tercatat':()=>{kecewaTamu({nm:'Ayu'},'tolak');return !Object.keys(S.tetap).length},
+ 'nilai tetap 0 sampai 100 dan riwayat paling banyak 5':()=>{for(let i=0;i<30;i++)layani('rini',95);const a=loyal('rini'),n=S.tetap.rini.r.length;for(let i=0;i<60;i++)layani('rini',10);return a==100&&n==5&&loyal('rini')==0},
+ 'yang kecewa tetap bisa datang lagi dan dimenangkan kembali':()=>{ubahLoyal('rini',-40,['uji']);S.day+=2;const a=siapMampir('rini');S.day+=2;const c=siapMampir('rini');for(let i=0;i<8;i++)layani('rini',95);return !a&&c&&tingkat('rini').n!='Kecewa'},
+ 'pengaruh ke jumlah pelanggan dibatasi':()=>{const d=total(demand());for(const k in TETAP)S.tetap[k]={h:12,n:9,d:1,l:100,r:[]};const x=total(demand())/d;for(const k in TETAP)S.tetap[k].l=0;const y=total(demand())/d;return x>1.03&&x<=1.0601&&y>=.9499&&y<.98},
+ 'yang loyal lebih sering mampir':()=>{S.ch=1;S.tetap={fajar:{h:0,n:3,d:1,l:100,r:[]},slamet:{h:0,n:3,d:1,l:25,r:[]}};let f=0;for(let i=0;i<2000;i++)f+=pilihTamu()[0]=='fajar';return f>1200&&f<1900},
+ 'melewati hari tidak menurunkan loyalitas':()=>{S.tetap={rini:{h:3,n:3,d:50,l:60,r:[]}};S.sop=Object.fromEntries(menus().map(m=>[m,{b:'blend',q:90,dose:MENU[m].dose||15}]));skipDays(3);return S.day>60&&loyal('rini')==60},
+ 'nilai rusak diperbaiki, nilai lama diisi dari keakraban':()=>{const o=JSON.parse(JSON.stringify(S));o.tetap={rini:{h:6,n:4,d:50},wati:{h:1,n:1,d:3,l:'x',r:5}};const m=migrate(o);return m.tetap.rini.l==64&&m.tetap.wati.l==44&&m.tetap.wati.r.length===0&&m.fix.includes('pelanggan')},
+ 'buku tamu dan kartu tampil untuk semua keadaan':()=>{for(const l of[0,30,60,100]){S.tetap.rini={h:3,n:3,d:50,l,r:[]};S.tetap.wati={h:0,n:0,d:50,l,r:[{d:50,n:-5,a:['pesanannya ditolak']}]};S.tamu=['rini','wati'];if(/undefined|NaN/.test(bukuTamu()+kartuTamu()))return false}return true}
+};
+let gagal=0;for(const n in kasus){let ok,e='';try{ok=await p.evaluate(f=>{closeM();S=fresh('Uji');started=false;S.ch=2;S.day=60;S.cd=20;S.cash=1e7;B=null;for(const x of SCN)S.seen[x[0]]=1;for(const b in S.beans)S.beans[b]={g:5000,r:58};S.milk=[{n:9000,d:62}];S.syr=9000;S.pack=900;
+  window.layani=(k,score,p=.5)=>{const o={...pesananTetap(k,1),p};catatTamu(o,bijiCocok(o.t)[0],score,true);return{n:o.loy,a:o.alasan}};window.buka=k=>{S.phase='open';S.dm=demand();S.left=0;S.ql=0;S.total=1;S.queue=[pesananTetap(k,1)]};return(0,eval)('('+f+')')()},kasus[n].toString())}catch(x){e=x.message.split('\n')[0]}
+ if(ok!==true)gagal++;console.log(ok===true?'lulus ':'GAGAL ',n,e)}
+if(galat.length){gagal++;console.log('GAGAL  galat halaman:',galat.slice(0,3).join(' | '))}
+console.log(`${Object.keys(kasus).length-gagal} dari ${Object.keys(kasus).length} lulus`);await b.close();process.exit(gagal?1:0);

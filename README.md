@@ -11,11 +11,13 @@ Tanpa proses build. Kemajuan tersimpan di peramban masing-masing pemain. Simpana
 - `index.html`: jalannya permainan dan tampilan.
 - `js/data/`: biji, menu, dan harga (`recipes.js`), babak, alat, dan staf (`chapters.js`), serta naskah cerita dan kejadian (`story.js`).
 - `js/core/`: keadaan permainan (`state.js`), migrasi simpanan (`migration.js`), serta penyimpanan dan cadangan (`save.js`).
+- `js/systems/`: aturan permainan per sistem. Saat ini loyalitas pelanggan tetap (`customer.js`).
 - `seni.js`: ilustrasi dan animasi (SVG dan CSS, tanpa berkas gambar).
 - `suara.js`: musik, suasana, efek, dan narasi.
 - `pelanggan.js`: pelanggan tetap, pesanan biasanya, dan ceritanya.
 - `media/`: berkas suara. Harus ikut disalin bersama `index.html`.
 - `tests/simpanan.mjs`: uji ketahanan simpanan. Jalankan `node tests/simpanan.mjs` (butuh Playwright).
+- `tests/pelanggan.mjs`: uji loyalitas pelanggan. Jalankan `node tests/pelanggan.mjs`.
 - `tests/contoh-simpanan-v2.json`: simpanan versi lama dari permainan simulasi, bahan uji di atas.
 
 Musik dan efek suara disintesis khusus untuk game ini. Narasi cerita dibacakan suara sintetis dari model VoxCPM2 (OpenBMB, Apache-2.0), bukan rekaman orang.
