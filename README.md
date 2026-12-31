@@ -14,5 +14,6 @@ Tanpa proses build. Kemajuan tersimpan di peramban masing-masing pemain. Simpana
 - `pelanggan.js`: pelanggan tetap, pesanan biasanya, dan ceritanya.
 - `media/`: berkas suara. Harus ikut disalin bersama `index.html`.
 - `tests/simpanan.mjs`: uji ketahanan simpanan. Jalankan `node tests/simpanan.mjs` (butuh Playwright).
+- `tests/contoh-simpanan-v2.json`: simpanan versi lama dari permainan simulasi, bahan uji di atas.
 
 Musik dan efek suara disintesis khusus untuk game ini. Narasi cerita dibacakan suara sintetis dari model VoxCPM2 (OpenBMB, Apache-2.0), bukan rekaman orang.
