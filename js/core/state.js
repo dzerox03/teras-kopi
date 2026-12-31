@@ -1,0 +1,9 @@
+/* Teras Kopi: keadaan permainan (S), nilai awal, dan alat bantu kecil. Kolom baru ditambahkan di fresh(). */
+/* ================= STATE ================= */
+const KEY='teras-kopi-v1',$=i=>document.getElementById(i),rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const rp=n=>(n<0?'−':'')+'Rp'+Math.abs(Math.round(n)).toLocaleString('id-ID'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const short=n=>Math.abs(n)>=1e6?(n<0?'−':'')+'Rp'+(Math.floor(Math.abs(n)/1e4)/100).toLocaleString('id-ID')+' jt':rp(n);
+let S=null,tab='bar',sub='stok',B=null,A=null,started=false,skipN=3;
+const newDay=()=>({sales:0,tip:0,cogs:0,waste:0,buy:0,cups:0,scups:0,q:[],all:[],other:0,lost:0}),newMon=()=>({sales:0,cogs:0,waste:0,fix:0,wage:0,svc:0,oth:0,days:0});
+const VERSI=3;
+const fresh=name=>({v:VERSI,name,ch:1,day:1,cd:1,cash:300000,beans:{gayo:{g:250,r:-4},toraja:{g:0,r:0},robusta:{g:120,r:-4},blend:{g:0,r:0}},milk:[],syr:0,pack:25,price:Object.fromEntries(Object.keys(MENU).map(m=>[m,MENU[m].price])),off:{},sop:{},last:{},gear:{},staff:{},rev:[{s:4,t:'Boleh juga kopinya.'},{s:4,t:'Wangi sampai ke luar.'}],rb:0,later:[],fx:[],flag:{},debt:[],hist:[],phase:'prep',queue:[],left:0,ql:0,total:0,walk:0,ev:'biasa',evd:'',evNext:0,pend:null,sc:null,D:newDay(),mon:newMon(),lm:null,health:100,svcD:1,seen:{},loan:null,arts:0,brews:0,pat:1,xo:0,cq:[],lostY:0,lastQ:0,nd:0,news:'',cks:[],rq:[],rqk:0,tetap:{},tamu:[],antreT:[],kh:0,combo:0,tmD:0,bl:{robusta:70,gayo:30,toraja:0},pf:{gayo:'medium',toraja:'medium',robusta:'dark',blend:'medium'},bauto:true,abr:true,hr:0,br:{},lic:{},mast:0,competitors:{},playerSkills:{},research:{},choices:{},achievements:{},dailyQuests:[],at:Date.now()});

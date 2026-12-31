@@ -1,0 +1,48 @@
+/* Teras Kopi: menaikkan simpanan lama ke versi terbaru dan memeriksa isinya. */
+/* Simpanan naik satu versi per langkah: v1 -> v2 -> v3, lalu diperiksa. Menjalankannya berulang kali tidak mengubah apa pun lagi.
+   Mulai v3 ada tempat untuk sistem 2.0 (competitors, playerSkills, research, choices, achievements, dailyQuests); pelanggan tetap memakai kolom tetap. */
+function migrate(o){if(!o||![1,2,3].includes(+o.v))return null;if(o.v==1)o=v1ke2(o);if(o.v==2)o=v2ke3(o);return rapikan(o)}
+function v2ke3(o){if(o.mast==null)o.mast=Math.min(60,(o.arts||0)*1.5);delete o.won;o.lic=o.lic||{};for(const b in o.br)if(o.br[b]?.t=='fr')o.lic[b]=1;
+ if(Array.isArray(o.cks))o.cks=o.cks.map(c=>{try{return{d:c.d,s:JSON.stringify(migrate(JSON.parse(c.s)))}}catch(e){return null}});
+ o.v=3;return o}
+/* lengkapi kolom yang belum ada dan ganti nilai yang tidak sah. Yang diganti dicatat di o.fix supaya pemain diberi tahu. */
+function rapikan(o){const ada=Number.isFinite,obj=x=>!!x&&typeof x=='object'&&!Array.isArray(x),fix=new Set(o.fix||[]),salah=n=>fix.add(n),f=fresh(typeof o.name=='string'&&o.name?o.name.slice(0,22):'Teras Kopi');
+ /* tiap angka di d harus angka di x; kolom yang memang belum ada diisi tanpa dicatat */
+ const angka=(x,d,n)=>{for(const k in d)if(typeof d[k]=='number'&&!ada(x[k])){if(k in x)salah(n);x[k]=d[k]}return x},saring=(k,ok,n)=>{const l=o[k].filter(x=>{try{return ok(x)}catch(e){return false}});if(l.length<o[k].length){salah(n);o[k]=l}};
+ o.name=f.name;if(!Array.isArray(o.cks))o.cks=[];o.cks=o.cks.filter(c=>{try{return ada(c.d)&&JSON.parse(c.s).v>0}catch(e){return false}});
+ let akhir=null;const titik=()=>{if(!akhir)try{akhir=JSON.parse(o.cks[o.cks.length-1].s)}catch(e){akhir={}}return akhir};
+ if(!CH[o.ch]){salah('babak');const s=o.seen||{};o.ch=s.trans_ch4_to_ch5_peta_kota?5:s[TRANS[3]]?4:s[TRANS[2]]?3:s[TRANS[1]]?2:1}
+ if(!ada(o.day)||o.day<1){salah('hari');o.day=ada(titik().day)?titik().day:ada(o.cd)?Math.max(1,o.cd):1}
+ if(!ada(o.cd)||o.cd<1){salah('hari');o.cd=ada(titik().cd)&&titik().ch==o.ch?titik().cd:1}
+ if(!ada(o.cash)){salah('kas');o.cash=ada(titik().cash)?titik().cash:CH[o.ch].help}
+ f.svcD=f.evNext=o.day;
+ for(const k in f){const d=f[k];if(!(k in o)){if(k=='beans')salah('stok');o[k]=d;continue}if(d===null)continue;
+  if(typeof d=='number'?!ada(o[k]):Array.isArray(d)?!Array.isArray(o[k]):typeof d=='object'?!obj(o[k]):typeof d!=typeof o[k]){salah(k=='beans'?'stok':'lainnya');o[k]=d}}
+ for(const b in f.beans)if(!obj(o.beans[b])){salah('stok');o.beans[b]=f.beans[b]}else{angka(o.beans[b],{g:0,r:0},'stok');if(o.beans[b].g<0){salah('stok');o.beans[b].g=0}}
+ for(const k of['syr','pack'])if(o[k]<0){salah('stok');o[k]=0}
+ saring('milk',l=>ada(l.n)&&ada(l.d),'stok');saring('rq',x=>BEANS[x.b]&&ada(x.k),'stok');angka(o.bl,f.bl,'stok');for(const b in f.pf)if(!PF[o.pf[b]])o.pf[b]=f.pf[b];
+ angka(o.price,f.price,'menu');for(const m in o.sop){const s=o.sop[m];if(!MENU[m]||s&&!(BEANS[s.b]&&ada(s.q)&&ada(s.dose))){salah('menu');delete o.sop[m]}}
+ for(const k in o.staff){const x=o.staff[k],d=STAFF[k];if(!d||!obj(x)){salah('staf');delete o.staff[k];continue}for(const n of['skill','wage'])if(!ada(x[n]))salah('staf');angka(x,{skill:d.skill,wage:d.wage,moral:80,stam:100},'staf');if('hd'in x&&!ada(x.hd))x.hd=o.day}
+ for(const k in o.br){const x=o.br[k];if(!DIST[k]||!obj(x)||!['own','fr'].includes(x.t)){salah('cabang');delete o.br[k];continue}angka(x,{o:o.day,m:75},'cabang');if(!obj(x.st))x.st={};if(x.o<=o.day&&!ada(x.hd))x.hd=x.o;if('wc'in x&&!ada(x.wc)){salah('cabang');x.wc=0}}
+ for(const k in o.tetap)if(!TETAP[k]||!obj(o.tetap[k])){salah('pelanggan');delete o.tetap[k]}else angka(o.tetap[k],{h:0,n:0,d:0},'pelanggan');
+ for(const k of['tamu','antreT'])saring(k,x=>TETAP[x],'pelanggan');saring('queue',x=>MENU[x.m]&&ada(x.q)&&(!x.id||TETAP[x.id]),'pelanggan');
+ saring('rev',x=>ada(x.s)&&typeof x.t=='string','ulasan');if(!o.rev.length)o.rev=f.rev;
+ saring('fx',x=>ada(x.a)&&ada(x.b)&&ada(x.f),'lainnya');saring('later',x=>ada(x.d)&&ada(x.r),'lainnya');saring('hist',x=>ada(x.n)&&ada(x.d),'laporan');saring('cq',ada,'laporan');
+ saring('debt',x=>ada(x.left)&&ada(x.pay),'utang');if(o.loan&&!(ada(o.loan.amt)&&ada(o.loan.due))){salah('utang');o.loan=null}
+ angka(o.mon,newMon(),'laporan');{const D=newDay(),n=fix.size;let kosong=0;for(const k in D)if(!(k in o.D)||Array.isArray(D[k])&&!Array.isArray(o.D[k])){kosong=1;o.D[k]=D[k]}angka(o.D,D,'laporan');if(o.phase=='report'&&(fix.size>n||kosong||!ada(o.D.net)))o.phase='prep'}
+ if(!['prep','open','report'].includes(o.phase)||o.phase=='open'&&!obj(o.dm)){salah('hari');o.phase='prep';o.queue=[]}
+ if(o.sc&&!((ST[o.sc.id]||EVT[o.sc.id])&&ada(o.sc.i))){salah('cerita');o.sc=null}if(o.pend&&!EVT[o.pend]){salah('cerita');o.pend=null}if(o.end&&!END[o.end]){salah('cerita');delete o.end}
+ if(fix.size)o.fix=[...fix];return o}
+/* Simpanan v1: kemajuan dipertahankan, angka dan urutan ceritanya disesuaikan ke rancangan v4. */
+function v1ke2(o){const s=fresh(String(o.name||'Teras Kopi').slice(0,22)),k=clamp(+o.ch||1,1,3);
+ Object.assign(s,{ch:k,day:Math.max(1,+o.day||1),cd:Math.max(1,+o.cd||1),cash:Math.max(+o.cash||0,[0,300000,3e6,8e6][k]),syr:+o.syr||0,pack:Math.max(25,+o.pack||0),milk:o.milk||[],health:clamp(o.health??100,0,100),brews:+o.brews||0,arts:+o.arts||0,pat:o.pat||1,xo:o.xo?4:0,at:+o.at||0,mig:1});
+ s.svcD=s.day;s.evNext=s.day+3;if(o.rev?.length)s.rev=o.rev;if(o.hist)s.hist=o.hist.slice(-28);if(o.gear)for(const g in GEAR)if(o.gear[g])s.gear[g]=1;
+ for(const b in s.beans)if(o.beans?.[b])s.beans[b]={g:+o.beans[b].g||0,r:+o.beans[b].r||0};
+ for(const m in MENU){if(o.sop?.[m])s.sop[m]=o.sop[m];if(o.price?.[m])s.price[m]=o.price[m]}if(o.last)s.last={...o.last};if(k<3)delete s.sop.latte;
+ if(o.seen?.intro&&(k>1||s.cd>1||o.hist?.length)){s.seen.ch1_sc1_malam_pertama=s.seen.ch1_sc2_tamu_pertama=1;s.flag.raka_paid=1}if(o.seen?.laras1||k>1)s.seen.laras1=1;
+ const n='Cicilan mesin & gerobak';
+ if(k>1){s.seen[TRANS[1]]=1;s.flag.unlock_chapter_2=s.flag.met_dimas=1;if(k==2){s.debt=[{n,left:1e7,pay:1e6}];if(s.cd>1)for(const x of['ch2_sc1_pagi_pembukaan','ch2_sc2_ujian_pertama','ch2_sc2b'])s.seen[x]=1}if(o.seen?.lelah||k==3)s.seen.lelah=1}
+ if(k==3){for(const x of['ch2_sc1_pagi_pembukaan','ch2_sc2_ujian_pertama','ch2_sc2b',TRANS[2]])s.seen[x]=1;s.flag.unlock_chapter_3=1;s.debt=[{n,left:7e6,pay:1e6},{n:'Cicilan mesin komersial',left:1e7,pay:1e6}];
+  if(s.cd>1){s.seen.ch3_sc1_barista_pertama=1;s.flag.dimas_hired=1}if(o.seen?.nadia){s.seen.ch3_sc2_tamu_diam_diam=1;s.nd=s.day+30}if(o.seen?.perang){s.seen.dilemma_price_war_b34=1;s.flag[o.sig?'signature_counter':'craft_loyal']=1;if(o.sig)s.flag.signature=1}
+  for(const id of Object.keys(STAFF)){const x=o.staff?.[id];if(x||(id=='dimas'&&s.flag.dimas_hired))s.staff[id]={skill:clamp(x?.skill||STAFF[id].skill,0,82),wage:STAFF[id].wage,moral:x?.moral??80,stam:x?.stam??100,on:true,hd:s.day}}}
+ s.v=2;return s}
