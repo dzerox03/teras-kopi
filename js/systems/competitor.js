@@ -7,7 +7,7 @@ const hargaP=k=>S.competitors[k].h*(promoP(k)?.8:1);
 /* daya tarik; 1 = kedai dengan rating 4,3, mutu 80, harga wajar */
 const daya=(h,q,r,p)=>(r/4.3)**2*(q/80)*h**-1.1*(.7+.6*p/100),dayaP=(k,x=S.competitors[k])=>PESAING[k].u*daya(hargaP(k),x.q,x.r,Math.min(100,x.p+(promoP(k)?20:0)));
 /* rating pemain sudah dihitung penuh di demand(), jadi di sini pengaruhnya lebih kecil */
-const hargaKu=()=>{const l=menus().filter(m=>!S.off[m]);return l.length?l.reduce((a,m)=>a+S.price[m]/MENU[m].price,0)/l.length:1},mutuKu=()=>S.lastQ||80;
+const hargaKu=()=>{const l=menus().filter(m=>!S.off[m]);return l.length?l.reduce((a,m)=>a+S.price[m]/MENU[m].price,0)/l.length*(promoKini()=='diskon'?.9:1):1},mutuKu=()=>S.lastQ||80;
 const dayaKu=()=>rating()/4.3*Math.sqrt(mutuKu()/80)*hargaKu()**-1.1;
 const pangsa=()=>{const l=pesaingBuka().reduce((a,k)=>a+dayaP(k),0),d=dayaKu();return d/(d+l)};
 /* pangsa kedai yang biasa saja saat semua pesaing berada di titik tengahnya. Karena dibandingkan dengan ini, dibukanya pesaing baru tidak langsung memotong pelanggan */
