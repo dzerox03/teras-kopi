@@ -265,28 +265,55 @@ function hire(id){const x=STAFF[id];S.staff[id]={skill:x.skill,wage:x.wage,moral
 function take(m,b,dose,n){S.beans[b].g-=dose*n;S.pack-=n;if(MENU[m].syr)S.syr-=n;if(MENU[m].milk){let k=n;while(k>0&&S.milk.length){const l=S.milk[0],u=Math.min(k,l.n);l.n-=u;k-=u;if(!l.n)S.milk.shift()}}S.cash-=MENU[m].ice*n}
 
 /* ================= SIMPAN (perangkat + akun) ================= */
-let db0=null,cloud0='',cloud=null,cloudOk=false,busy=false,again=false;
+let db0=null,cloud0='',cloud=null,cloudOk=false,busy=false,again=false,idAkun='',dasar=null,konf=null,akunVersi=false,isiLama='',coba=0;
 /* ---- cadangan: simpanan yang tidak terbaca atau akan diganti disalin dulu, tidak pernah langsung ditimpa ---- */
 let rusak=null,gagal=false;
 const ambil=k=>{try{return localStorage.getItem(k)}catch(e){return null}},taruh=(k,x)=>{try{localStorage.setItem(k,x);return true}catch(e){return false}};
 function baca(raw){let o;try{o=JSON.parse(raw)}catch(e){return{e:'rusak'}}if(o?.v>VERSI)return{e:'versi'};try{const s=migrate(o);return s?{s}:{e:'rusak'}}catch(e){return{e:'rusak'}}}
-const SLOT=[[KEY+'-ganti','Sebelum kedai diganti'],[KEY+'-cadangan','Saat game terakhir dibuka'],...[1,2,3].map(i=>[KEY+'-rusak'+i,'Simpanan yang sempat tidak terbaca']),[KEY+'-lama','Sebelum pembaruan game'],[KEY+'-v1','Dari versi game pertama']];
+const SLOT=[[KEY+'-ganti','Sebelum kedai diganti'],[KEY+'-cadangan','Saat game terakhir dibuka'],...[1,2,3].map(i=>[KEY+'-rusak'+i,'Simpanan yang sempat tidak terbaca']),[KEY+'-akun','Dari akunmu, sebelum diganti'],[KEY+'-lama','Sebelum pembaruan game'],[KEY+'-v1','Dari versi game pertama']];
 const cadangan=()=>SLOT.map(([k,n])=>{const raw=ambil(k),s=raw&&raw!==ambil(KEY)?baca(raw).s:null;return s&&!s.fix?{k,n,raw,s}:null}).filter(Boolean);
 const ringkas=s=>`${esc(s.name)}, Babak ${+s.ch}, hari ${+s.day}, kas ${rp(+s.cash)}`;
 /* amankan simpanan yang tidak terbaca; false berarti belum aman, jadi jangan ditimpa */
 function sisihkan(){if(!rusak)return true;const l=SLOT.map(x=>x[0]).filter(k=>k.startsWith(KEY+'-rusak')),k=l.find(k=>ambil(k)===rusak.raw)||l.find(k=>ambil(k)==null);if(!k||!taruh(k,rusak.raw))return false;rusak=null;return true}
 const amankan=()=>S?taruh(KEY+'-ganti',JSON.stringify(S)):sisihkan();
-function gantiKedai(f){const g=()=>{B=A=GS=null;tab='bar';f()};if(amankan())g();else ask('Cadangan gagal dibuat','Penyimpanan peramban penuh atau diblokir. Kalau diteruskan, kedai yang sekarang tidak bisa dipulihkan.',[['Batal',()=>{if(!started)titleCard()}],['Tetap teruskan',()=>{rusak=null;g()}]])}
+function gantiKedai(f){const g=()=>{B=A=GS=null;tab='bar';f()};if(amankan())g();else ask('Cadangan gagal dibuat','Penyimpanan peramban penuh atau diblokir. Kalau diteruskan, kedai yang sekarang tidak bisa dipulihkan.',[['Batal',()=>{if(!started)titleCard();if(konf)selesaikan()}],['Tetap teruskan',()=>{rusak=null;g()}]])}
 function pulihkan(c){gantiKedai(()=>{S=baca(c.raw).s;save(1);if(started){render();resume()}else start()})}
 function tulis(){const ok=taruh(KEY,JSON.stringify(S));if(ok)gagal=false;return ok}
-function save(up){if(!S)return;S.at=Date.now();if(!tulis()&&(up||!gagal)){gagal=true;toast('Kemajuan gagal tersimpan di perangkat ini')}if(up)push()}
-async function push(){if(!cloud||!cloudOk||!S)return;if(busy){again=true;return}busy=true;try{await cloud.set({save:JSON.stringify(S),at:S.at})}catch(e){}busy=false;if(again){again=false;push()}}
+/* jam simpan hanya maju kalau isinya berubah, jadi membuka game saja tidak dihitung sebagai kemajuan */
+const isi=()=>JSON.stringify({...S,at:0});
+function save(up){if(!S)return;const i=isi();if(i!==isiLama||!S.at){isiLama=i;S.at=Math.max(Date.now(),(S.at||0)+1)}if(!tulis()&&(up||!gagal)){gagal=true;toast('Kemajuan gagal tersimpan di perangkat ini')}if(up)push()}
+/* ---- simpanan akun: tiap kiriman diberi cap w. dasar = cap terakhir yang dikenal perangkat ini.
+   Kalau cap di akun bukan yang dikenal, perangkat lain sudah menyimpan, jadi jangan ditimpa sebelum pemain memilih. ---- */
+const batas=p=>Promise.race([p,new Promise((_,x)=>setTimeout(()=>x(Error('lama')),15000))]);
+function ingat(w,at,calon){dasar={id:idAkun,w,at,calon};taruh(KEY+'-sinkron',JSON.stringify(dasar))}
+async function kirim(){const at=S.at,save=JSON.stringify(S),w=Date.now().toString(36)+Math.random().toString(36).slice(2,8);ingat(dasar?.w??null,dasar?.at??0,w);await batas(cloud.set({save,at,w}));ingat(w,at);cloudOk=true}
+async function push(){if(!cloud||konf)return;if(busy){again=true;return}busy=true;
+ try{const s=await batas(cloud.get());
+  if(s.metadata?.fromCache){if(coba++<5)setTimeout(push,4000)}
+  else{coba=0;const d=s.exists?s.data():null,w=d&&(d.w||'at'+d.at);if(d&&dasar?.calon===w)ingat(w,d.at);
+   if(!d){if(S)await kirim()}else if(S&&dasar?.w===w){if(S.at!==dasar.at)await kirim();else cloudOk=true}else await beda(d,w)}}
+ catch(e){cloudOk=false}busy=false;if(again){again=false;push()}}
+/* isi akun bukan yang terakhir dikenal perangkat ini */
+async function beda(d,w){const raw=typeof d.save=='string'?d.save:'',x=baca(raw);akunVersi=x.e=='versi';if(akunVersi){cloudOk=false;return}
+ if(!x.s){if(S){await batas(db0.doc(cloud0+'-rusak').set({save:raw,at:d.at||0}));await kirim()}return}
+ const v=JSON.parse(raw).v,c=x.s,h=c.hist[c.hist.length-1];if(v<VERSI)try{await batas(db0.doc(cloud0+'-v'+v).set({save:raw,at:d.at||0}))}catch(e){}
+ if(S&&S.at===c.at&&S.day===c.day){ingat(w,S.at);cloudOk=true;return}
+ /* isi akun adalah hari yang sudah dilalui kedai ini juga, jadi aman diteruskan */
+ if(S&&S.at>=c.at&&S.day>=c.day&&(h?S.hist.some(y=>y.d===h.d&&y.n===h.n):c.day<2&&c.name===S.name)){taruh(KEY+'-akun',raw);await kirim();return}
+ konf={raw,w,s:c};selesaikan()}
+function selesaikan(){const k=konf;if(!k)return;if(started&&(modalOn()||B||A||GS||document.hidden)){setTimeout(selesaikan,1500);return}
+ const pakai=()=>{S=baca(k.raw).s;if(S.fix)taruh(KEY+'-akun',k.raw);konf=null;B=A=GS=null;isiLama=isi();ingat(k.w,S.at);cloudOk=true;tulis();if(started){tab='bar';render();resume()}else titleCard()};
+ if(!S){if(sisihkan())pakai();else konf=null;return}
+ if(started)save();if(dasar&&S.at===dasar.at){amankan();pakai();if(started)toast('Kemajuan dari perangkat lain dimuat');return}
+ const sini=async()=>{let ok=taruh(KEY+'-akun',k.raw);if(!ok)try{await batas(db0.doc(cloud0+'-ganti').set({save:k.raw,at:k.s.at||0}));ok=true}catch(e){}
+  if(!ok){toast('Cadangan gagal dibuat, simpanan akun belum diganti');setTimeout(selesaikan,60000);return}konf=null;ingat(k.w,0);push()};
+ const l=[[`Dari akunmu<br><span class="sm" style="color:inherit">${ringkas(k.s)}</span>`,()=>gantiKedai(pakai)],[`Di perangkat ini<br><span class="sm" style="color:inherit">${ringkas(S)}</span>`,sini]];
+ ask('Ada dua kemajuan','Kedaimu juga dimainkan di perangkat lain. Pilih yang ingin dilanjutkan. Yang satunya disimpan sebagai cadangan.',S.day>k.s.day?l.reverse():l)}
 function load(){const raw=ambil(KEY);if(!raw)return null;const r=baca(raw);if(!r.s){rusak={raw,e:r.e};return null}
  if(JSON.parse(raw).v<VERSI){const l=ambil(KEY+'-lama');if(l&&l!==raw&&!ambil(KEY+'-v1'))taruh(KEY+'-v1',l);taruh(KEY+'-lama',raw)}
  if(!r.s.fix)taruh(KEY+'-cadangan',raw);else{rusak={raw,e:'rusak'};sisihkan();rusak=null}return r.s}
-async function initCloud(){try{const [db,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);if(!db||!u)return;const id=await u.id();if(!id)return;cloud0='data/users/'+id+'/save';db0=db;cloud=db.doc(cloud0);}catch(e){return}
- try{const s=await cloud.get();if(!s.exists){if(s.metadata?.fromCache)return;cloudOk=true;push();return}const d=s.data(),raw=JSON.parse(d.save);if(raw.v<VERSI)try{await db0.doc(cloud0+'-v'+raw.v).set({save:d.save,at:d.at||0})}catch(e){}const r=migrate(raw);if(!r)return;
-  if(r.at>(S?.at||0)&&r.at!==S?.at){if(!started){if(!sisihkan())return;S=r;cloudOk=true;save();titleCard()}else ask('Ada simpanan lebih baru','Perangkat lain menyimpan Hari '+(+r.day)+' dengan kas '+rp(+r.cash)+'. Pakai yang mana?',[['Pakai yang lebih baru',()=>gantiKedai(()=>{S=r;cloudOk=true;save();render();resume()})],['Lanjut yang di sini',()=>{cloudOk=true;save(1)}]])}else{cloudOk=true;push()}}catch(e){}}
+async function initCloud(){try{const [db,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);if(!db||!u)return;const id=await u.id();if(!id)return;cloud0='data/users/'+id+'/save';db0=db;idAkun=id;cloud=db.doc(cloud0)}catch(e){return}
+ try{const x=JSON.parse(ambil(KEY+'-sinkron'));if(x?.id===idAkun)dasar=x}catch(e){}push()}
 
 /* ================= ALUR CERITA =================
  Langkah: ['v',narasi] ['n',pemberitahuan] ['s',siapa,ucapan,gerak] ['h',adegan main] ['b',skor min,[siapa,teks,gerak],[...]] ['c'] pilihan */
@@ -598,7 +625,7 @@ function uLap(){const T=(a,b,c='')=>`<tr class="${c}"><td>${a}</td><td>${b}</td>
 function vPeta(){const pl=[['Meja Sudut Kamar',1],['Kedai Teras',2],['Ruko Independen',3],['Flagship & Roastery',4],['Jaringan Cabang',5]],city=S.ch>4;
  return `<h2>${city?'Peta kota':'Perjalanan kedai'}</h2>${city?vKota():''}<div class="card"><h3>${S.end?END[S.end].t:city?'Evaluasi musim':'Target Babak '+S.ch}</h3>${S.end?`<p>${END[S.end].r}</p><p class="sm">Nilai usaha ${short(worth())}.</p>`:''}${(S.end?[]:goals()).map(g=>`<div style="margin-top:8px"><div class="row"><span>${g[0]}</span><b class="${g[1]>=1?'good':''}">${g[2]}</b></div><div class="meter"><i style="width:${clamp(g[1]*100,0,100)}%"></i></div></div>`).join('')}${ready()?`<button class="pri big" data-a="adv" style="margin-top:14px" ${S.phase=='prep'?'':'disabled'}>${S.phase=='prep'?CH[S.ch].mv:'Tutup kedai dulu'}</button>`:''}${S.loan?'<p class="sm" style="margin-top:8px">Lunasi kasbon dulu sebelum pindah babak.</p>':''}</div>
  ${pl.map(p=>`<div class="card step ${p[1]>S.ch?'lock':''}"><svg class="diam" viewBox="0 0 260 260" preserveAspectRatio="xMidYMid slice">${p[1]<5?backdrop(p[1])+counter(p[1]):`<g transform="translate(-40 5)">${cityMap()}</g>`}</svg><div><h3>Babak ${p[1]}: ${p[0]}</h3><p class="sm">${p[1]<S.ch?'Selesai':p[1]==S.ch?'Kamu di sini':'Terkunci'}</p></div></div>`).join('')}
- <div class="card"><h3>Simpanan</h3><p class="sm">${gagal?`<b style="color:var(--red)">Kemajuan gagal tersimpan di perangkat ini.</b> Penyimpanan peramban penuh atau diblokir.${cloudOk?' Simpanan di akunmu tetap jalan.':''}`:`Tersimpan otomatis di perangkat ini${cloudOk?' dan di akunmu':''}.`}</p><div class="row wrap" style="margin-top:8px"><button data-a="reset">Mulai dari awal</button>${cadangan().length?'<button data-a="cad">Pulihkan cadangan</button>':''}</div></div>`}
+ <div class="card"><h3>Simpanan</h3><p class="sm">${gagal?`<b style="color:var(--red)">Kemajuan gagal tersimpan di perangkat ini.</b> Penyimpanan peramban penuh atau diblokir.${cloudOk?' Simpanan di akunmu tetap jalan.':''}`:`Tersimpan otomatis di perangkat ini${cloudOk?' dan di akunmu':''}.${akunVersi?' Simpanan di akunmu dibuat versi game yang lebih baru. Muat ulang halaman supaya keduanya sama lagi.':''}`}</p><div class="row wrap" style="margin-top:8px"><button data-a="reset">Mulai dari awal</button>${cadangan().length?'<button data-a="cad">Pulihkan cadangan</button>':''}</div></div>`}
 
 /* ================= INTERAKSI ================= */
 const ACT={open:openShop,close:()=>{B?0:S.ch>2||!S.queue.length?closeShop():ask('Tutup sekarang?','Pelanggan yang masih antre tidak akan dilayani.',[['Tutup kedai',closeShop],['Lanjut melayani',()=>{}]])},rep:report,brew:d=>startBrew(S.queue[+d.i]),no:d=>{const o=S.queue[+d.i];S.queue.splice(+d.i,1);S.D.lost++;addRev(2,'Pesanan ditolak, akhirnya pulang.');toast(o.nm+' pamit pulang');fillQ();staffWork();save();if(!S.queue.length&&!S.left)closeShop();else render()},lat:d=>startBrew({lat:1,m:d.m,t:null,sw:'normal',q:1,p:1}),back:()=>{if(B?.o.free)return;B=null;render()},bean:d=>setBean(d.b),go:()=>{if(!B.o.free&&can(B.m,B.b,B.dose)<1)return toast(`Biji tidak cukup untuk dosis ${B.dose} g`);nextStep()},adv:advance,
@@ -783,7 +810,7 @@ $('main').addEventListener('pointerdown',e=>{if(e.target.id=='act'){e.preventDef
 for(const x of['pointerup','pointercancel'])addEventListener(x,release);
 $('main').addEventListener('contextmenu',e=>{if(e.target.id=='act')e.preventDefault()});
 addEventListener('keydown',e=>{if(e.code=='Space'&&A&&!modalOn()){e.preventDefault();if(!e.repeat)press()}});addEventListener('keyup',e=>{if(e.code=='Space'&&A){e.preventDefault();release()}});
-addEventListener('blur',()=>{release()});document.addEventListener('visibilitychange',()=>{if(document.hidden){quiet();if(started)save(1)}});
+addEventListener('blur',()=>{release()});document.addEventListener('visibilitychange',()=>{if(document.hidden){quiet();if(started)save(1)}else push()});
 function sndI(){$('snd').innerHTML=`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M4 10v4h4l5 4V6L8 10z"/>${mute?'<path d="M17 10l4 4M21 10l-4 4"/>':'<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>'}</svg>`}
 $('snd').onclick=panelSuara;
 function panelSuara(){const g=(k,l)=>`<label class="atur"><span>${l}</span><b class="num" id="v_${k}">${Math.round(SET[k]*100)}%</b><input type="range" id="a_${k}" min="0" max="100" step="5" value="${Math.round(SET[k]*100)}"></label>`;
@@ -799,6 +826,6 @@ function start(n){started=true;$('title').style.display='none';if(!S){S=fresh(n)
 const FIX={kas:'kas',hari:'hitungan hari',babak:'babak',stok:'stok bahan',menu:'harga dan resep menu',staf:'data staf',cabang:'data cabang',pelanggan:'data pelanggan',ulasan:'ulasan',utang:'cicilan dan kasbon',laporan:'laporan usaha',cerita:'posisi cerita',lainnya:'beberapa catatan kecil'};
 function resume(){if(S.fix){const l=S.fix.map(k=>FIX[k]).filter(Boolean),lanjut=()=>{delete S.fix;save(1);render();resume()};ask('Simpananmu diperbaiki',`Sebagian data tidak terbaca, jadi diganti dengan nilai yang aman: ${l.join(', ')}. Kas sekarang ${rp(S.cash)}. Sisanya tetap sama.`,[['Lanjutkan',lanjut],...(cadangan().length?[['Lihat cadangan',()=>{lanjut();ACT.cad()}]]:[])]);return}if(S.mig){ask('Kedaimu pindah ke versi baru','Cerita, menu, dan target kasnya sudah berubah. Kedai lama bisa dilanjutkan dengan angka yang disesuaikan, atau mulai lagi supaya cerita barunya utuh.',[['Lanjutkan kedai lama',()=>{delete S.mig;prep()}],['Mulai dari Babak 1',()=>gantiKedai(()=>{S=fresh(S.name);prep()})]]);return}if(S.phase=='report')report();else checkScene()}
 $('tv').innerHTML=`<defs><linearGradient id="tg" x2="0" y2="1"><stop stop-color="#7fb3ad"/><stop offset=".55" stop-color="#f3cf8d"/><stop offset="1" stop-color="#e89f62"/></linearGradient></defs><rect width="400" height="700" fill="url(#tg)"/><circle class="nyala" cx="290" cy="140" r="74" fill="#fff0c2" opacity=".3"/><circle cx="290" cy="140" r="46" fill="#fff0c2"/>${awan(90,52,1,80)}${awan(320,96,.7,110)}<g transform="translate(0 -72)"><path d="M0 270C60 220 120 250 180 236S320 212 400 256V460H0Z" fill="#9aa77a"/><path d="M0 310C80 280 170 310 250 292S350 290 400 306V480H0Z" fill="#6f8a63"/></g><rect y="300" width="400" height="402" fill="#35211a"/><g transform="translate(-20 62)scale(1.1)"><rect x="56" y="40" width="9" height="190" fill="#7d4d2e"/><rect x="336" y="40" width="9" height="190" fill="#7d4d2e"/>${person(LOOK.raka,126,216,.94)}${person({...LOOK.sari,ap:1},192,216,1.02)}${person(LOOK.laras,256,216,.9)}<path d="M38 12H362L374 54H26Z" fill="#fffaf0"/>${[0,1,2,3,4].map(i=>`<path d="M${38+i*64.8} 12h32.4l${i<3?-3:3} 42h-34Z" fill="#b9452f"/>`).join('')}<path d="M26 54H374V60H26Z" fill="#000" opacity=".18"/><rect x="30" y="206" width="340" height="16" fill="#c98d52"/><rect x="40" y="222" width="320" height="80" fill="#4d6845"/><rect x="40" y="222" width="320" height="6" fill="#000" opacity=".2"/>${machine(284,208)}${dripper(78,208)}</g>`;
-S=load();titleCard();sndI();requestAnimationFrame(loop);initCloud();
+S=load();if(S)isiLama=isi();titleCard();sndI();requestAnimationFrame(loop);initCloud();
 {const h=window.claude?.hot;h?.snapshot?.(()=>({p:started}));h?.ready?.(d=>{if(d?.p&&S&&!started)start()})}
 </script></body></html>
