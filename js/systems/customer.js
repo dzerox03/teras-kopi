@@ -14,6 +14,7 @@ function nilaiKunjungan(k,{score,cocok,harga,p}){const a=[];let n=0;const tambah
  if(cocok)tambah('mutu',5,'pesanannya persis');else if(score>=80)tambah('mutu',3,'mutunya bagus');else if(score>=65)tambah('mutu',1,'rasanya lumayan');else if(score>=50)tambah('mutu',-2,'rasanya kurang');else tambah('mutu',-5,'rasanya mengecewakan');
  if(harga>LOYAL.mahal)tambah('harga',-Math.min(6,Math.ceil((harga-1)*15)),'harganya mahal');else if(harga<=LOYAL.murah)tambah('harga',1,'harganya murah');
  if(p!=null)if(p<.3)tambah('tunggu',-3,'menunggu lama');else if(p>=.7)tambah('tunggu',1,'dilayani cepat');
+ if(n>0)n+=sapaF();
  return{n,a}}
 const orang=k=>S.tetap[k]=S.tetap[k]||{h:0,n:0,d:0,l:LOYAL.awal,r:[]};
 /* datang = false untuk perubahan dari kejadian, bukan kunjungan */
