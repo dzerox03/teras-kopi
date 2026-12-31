@@ -11,13 +11,14 @@ Tanpa proses build. Kemajuan tersimpan di peramban masing-masing pemain. Simpana
 - `index.html`: jalannya permainan dan tampilan.
 - `js/data/`: biji, menu, dan harga (`recipes.js`), babak, alat, dan staf (`chapters.js`), naskah cerita dan kejadian (`story.js`), kejadian bercabang (`events.js`), serta kedai pesaing (`competitors.js`).
 - `js/core/`: keadaan permainan (`state.js`), migrasi simpanan (`migration.js`), serta penyimpanan dan cadangan (`save.js`).
-- `js/systems/`: aturan permainan per sistem. Loyalitas pelanggan tetap (`customer.js`), akibat pilihan di kejadian (`event.js`), tugas dan pencapaian (`quest.js`), persaingan (`competitor.js`), serta tren, promosi, dan reputasi digital (`market.js`).
+- `js/systems/`: aturan permainan per sistem. Loyalitas pelanggan tetap (`customer.js`), akibat pilihan di kejadian (`event.js`), tugas dan pencapaian (`quest.js`), persaingan (`competitor.js`), tren, promosi, dan reputasi digital (`market.js`), serta staf dan kapasitas (`employee.js`).
 - `seni.js`: ilustrasi dan animasi (SVG dan CSS, tanpa berkas gambar).
 - `suara.js`: musik, suasana, efek, dan narasi.
 - `pelanggan.js`: pelanggan tetap, pesanan biasanya, dan ceritanya.
 - `media/`: berkas suara. Harus ikut disalin bersama `index.html`.
 - `tests/simpanan.mjs`: uji ketahanan simpanan. Jalankan `node tests/simpanan.mjs` (butuh Playwright).
 - `tests/kejadian.mjs`: uji kejadian bercabang. Jalankan `node tests/kejadian.mjs`.
+- `tests/staf.mjs`: uji staf dan kapasitas. Jalankan `node tests/staf.mjs`.
 - `tests/pasar.mjs`: uji persaingan, tren, dan promosi. Jalankan `node tests/pasar.mjs`.
 - `tests/quest.mjs`: uji tugas dan pencapaian. Jalankan `node tests/quest.mjs`.
 - `tests/pelanggan.mjs`: uji loyalitas pelanggan. Jalankan `node tests/pelanggan.mjs`.
