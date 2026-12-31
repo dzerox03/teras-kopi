@@ -24,7 +24,7 @@ const digitalF=()=>S.ch>2?1+(S.digital-50)/50*.03:1;
 const promoF=()=>(promoKini()?PROMO[promoKini()].f():1)*digitalF(),cicipF=m=>promoKini()=='cicip'&&trenKini()&&MENU[m][trenKini().k]?1.2:1;
 const potongan=p=>promoKini()=='diskon'?Math.round(p*.9/500)*500:p;
 const ubahDigital=n=>{S.digital=clamp(S.digital+n,0,100)};
-const promoBisa=id=>S.ch>2&&S.phase=='prep'&&!promoKini()&&(S.promoC[id]||0)<=S.day&&(!PROMO[id].y||PROMO[id].y())&&S.cash>=promoBiaya(id),promoBiaya=id=>PROMO[id].b?uang(PROMO[id].b):0;
+const promoBisa=id=>S.ch>2&&S.phase=='prep'&&!promoKini()&&(S.promoC[id]||0)<=S.day&&(!PROMO[id].y||PROMO[id].y())&&S.cash>=promoBiaya(id),promoBiaya=id=>PROMO[id].b?Math.round(uang(PROMO[id].b)*hematPromo()):0;
 function mulaiPromo(id){if(!promoBisa(id))return false;const P=PROMO[id],c=promoBiaya(id);S.cash-=c;S.mon.oth+=c;S.promo={id,d:S.day+P.h-1};S.promoC[id]=S.day+P.h+P.j;P.m?.();return true}
 /* satu hari, dipanggil sekali tiap pagi termasuk saat melewati hari. Reputasi digital bergerak pelan mengikuti rating dan mutu kemarin */
 function hariTren(){if(S.ch<3)return;
