@@ -116,7 +116,7 @@ const PGG={
  dilemma_investor_b4:[[0,'pojokroastery']],dilemma_price_war_b34:[[0,'seberang']],dilemma_franchise_scandal_b5:[[0,'ponsel','','nadia'],[2,'gudang','','nadia']]};
 const RUMAH={1:'kamar',2:'teras',3:'ruko',4:'flagship',5:'flagship'};
 function panggungDi(id,i){const l=PGG[id];if(l)return l.filter(x=>x[0]<=i).pop();
- const j={evt_heavy_rain:'hujan',evt_blackout:'malam',evt_chiller_issue:'malam',dilemma_staff_retention_dimas:'malam',tuntutan_senior:'sore'}[id]||'';return[0,j=='malam'&&S.ch==3?'rukomalam':RUMAH[S.ch],j,'pemasok']}
+ const j={evt_heavy_rain:'hujan',evt_musik_akustik:'sore',evt_lanjut_musik_keluhan:'sore',evt_lanjut_reuni_rutin:'sore',evt_blackout:'malam',evt_chiller_issue:'malam',dilemma_staff_retention_dimas:'malam',tuntutan_senior:'sore'}[id]||'';return[0,j=='malam'&&S.ch==3?'rukomalam':RUMAH[S.ch],j,'pemasok']}
 /* siapa saja yang tampil di adegan ini, sesuai cabang ceritanya */
 function pemeran(L,telp){const r=[],t=w=>{if(w!=telp&&!r.includes(w))r.push(w)},jalan=l=>{for(const x of l){if(x[0]=='s')t(x[1]);else if(x[0]=='b'){t(x[2][0]);t(x[3][0])}else if(x[0]=='f'){const b=x.slice(1).find(b=>b[0].every(k=>S.flag[k])&&!b[1].some(k=>S.flag[k]))?.[2];if(b)jalan([b])}}};jalan(L);return r}
 const raut=t=>/basi|bocor|padam|gagal|error|sepi|rewel|kusut|takut|ragu|bingung|keluhan|komplain|telat|protes|mahal banget|kacau|khawatir|bakar duit|runtuh|sunyi|berat/i.test(t)?'cemas':/\?!|Gila|serius|Wah,|tembus|astaga/i.test(t)?'kaget':/!|haha|enak|makasih|terima kasih|selamat|senang|siap|keren|bagus|santai|jujur\./i.test(t)?'senang':'';
