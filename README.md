@@ -8,7 +8,9 @@ Tanpa proses build. Kemajuan tersimpan di peramban masing-masing pemain. Simpana
 
 ## Isi berkas
 
-- `index.html`: permainan, cerita, dan tampilan.
+- `index.html`: jalannya permainan dan tampilan.
+- `js/data/`: biji, menu, dan harga (`recipes.js`), babak, alat, dan staf (`chapters.js`), serta naskah cerita dan kejadian (`story.js`).
+- `js/core/`: keadaan permainan (`state.js`), migrasi simpanan (`migration.js`), serta penyimpanan dan cadangan (`save.js`).
 - `seni.js`: ilustrasi dan animasi (SVG dan CSS, tanpa berkas gambar).
 - `suara.js`: musik, suasana, efek, dan narasi.
 - `pelanggan.js`: pelanggan tetap, pesanan biasanya, dan ceritanya.
