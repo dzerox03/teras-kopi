@@ -1,0 +1,23 @@
+/* Uji tugas dan pencapaian. Jalankan: node tests/quest.mjs
+   Butuh Playwright (npm i -g playwright). Memakai peramban kosong, jadi simpananmu sendiri aman. */
+import {createRequire} from 'node:module';import {execSync} from 'node:child_process';
+const muat=()=>{for(const d of[import.meta.url,execSync('npm root -g').toString().trim()+'/'])try{return createRequire(d)('playwright')}catch(e){}throw Error('Playwright belum terpasang')};
+const b=await muat().chromium.launch(),p=await b.newPage(),galat=[];p.on('pageerror',e=>galat.push(e.message));await p.goto(new URL('../index.html',import.meta.url).href);await p.waitForTimeout(200);
+/* tiap kasus berjalan di kedai Babak 2 hari ke-60 tanpa adegan yang menunggu */
+const kasus={
+ 'tugas harian mulai hari ke-4, mingguan mulai Babak 2':()=>{S.ch=1;S.day=3;S.qw=null;dayStart();const a=S.dailyQuests.length;S.day=4;dayStart();const c=S.dailyQuests.length;const w=S.qw;S.ch=2;dayStart();return a==0&&c==2&&w===null&&!!S.qw&&S.dailyQuests[0].id!=S.dailyQuests[1].id},
+ 'tiap tugas bisa selesai dan hadiahnya hanya sekali':()=>{for(const[L,j]of[[HARIAN,'harian'],[MINGGUAN,'mingguan']])for(const id in L){mulai();S.dailyQuests=[];S.qw=null;const q={id,n:0,s:0,d:99};j=='harian'?S.dailyQuests=[q]:S.qw=q;const kas=S.cash,u=hadiahQuest(HADIAH[j]);for(let i=1;i<30;i++){lapor({j:'saji',score:96,combo:i,khusus:true,p:.9,persis:true});lapor({j:'loyal',n:6});lapor({j:'hari',q:90,buka:1,habis:1,lost:0})}if(!q.s||q.n!=L[id].t||S.cash!=kas+u||S.D.tip!=u||S.hit[j]!=1)throw Error(id)}return true},
+ 'pesanan buruk tidak menambah kemajuan':()=>{S.dailyQuests=Object.keys(HARIAN).map(id=>({id,n:0,s:0}));S.qw={id:'khusus',n:0,s:0,d:99};lapor({j:'saji',score:40,combo:0,khusus:false,p:.2,persis:false});lapor({j:'hari',q:40,buka:1,habis:1,lost:1});return S.dailyQuests.every(q=>!q.n)&&!S.qw.n},
+ 'tugas mingguan bertahan 7 hari lalu berganti':()=>{S.qw=null;questPagi();const w=S.qw,id=w.id;S.day+=6;questPagi();const a=S.qw===w;S.day++;questPagi();return a&&S.qw!==w&&S.qw.id!=id&&S.qw.d==S.day+6},
+ 'menyeduh dan menutup kedai sungguhan memajukan tugas':()=>{S.dailyQuests=[{id:'mutu',n:0,s:0},{id:'semua',n:0,s:0}];S.qw={id:'buka',n:0,s:0,d:99};S.phase='open';S.dm=demand();S.left=0;S.ql=0;S.total=1;const o={nm:'Ayu',l:LK[0],m:'aren',t:'tebal',q:1,sw:'normal',p:1};S.queue=[o];serve(o,'blend',15,93);const a=S.dailyQuests[0].n;closeShop();return a==1&&S.dailyQuests[1].s==1&&S.qw.n==1&&S.D.net!=null&&$('sheet').textContent.includes('Tugas dan pencapaian')},
+ 'menutup kedai tanpa melayani tidak dihitung membuka':()=>{S.dailyQuests=[{id:'semua',n:0,s:0}];S.qw={id:'buka',n:0,s:0,d:99};S.phase='open';S.dm=demand();S.left=0;S.queue=[];closeShop();return !S.qw.n&&!S.dailyQuests[0].n},
+ 'hadiah harian di bawah 15% dan mingguan di bawah 8% omzet':()=>{for(let c=1;c<6;c++){S.ch=c;const o=CH[c].cups*20000;if(2*hadiahQuest(HADIAH.harian)>o*.15||hadiahQuest(HADIAH.mingguan)>7*o*.08)throw Error('Babak '+c)}return true},
+ 'pencapaian tercatat sekali dan tidak mengubah kas':()=>{S.day=120;S.hit.mutu=97;const k=S.cash;cekPencapaian();const n=S.D.qs.length;cekPencapaian();return S.cash==k&&S.achievements.seratus==120&&S.achievements.sempurna==120&&S.D.qs.length==n},
+ 'pencapaian bukan syarat maju babak':()=>!/achievements|dailyQuests|qw/.test(goals.toString()+ready.toString()),
+ 'kartu tampil di semua babak':()=>{for(let c=1;c<6;c++){S.ch=c;questPagi();cekPencapaian();if(/undefined|NaN/.test(kartuQuest()+kartuPencapaian()+kartuHasilQuest(S.D.qs)))return false}return true},
+ 'simpanan tanpa kolom baru dilengkapi, isi rusak dibuang':()=>{const o=JSON.parse(JSON.stringify(S));delete o.qw;delete o.hit;const a=migrate(JSON.parse(JSON.stringify(o)));Object.assign(o,{dailyQuests:[{id:'zzz',n:1},{id:'mutu',n:1,s:0}],qw:{id:'buka',n:'x'},hit:{mutu:'x'},achievements:{sop:null}});o.D.qs=5;const c=migrate(o);return !a.fix&&a.qw===null&&a.hit.mutu===0&&c.dailyQuests.length==1&&c.qw===null&&c.hit.mutu===0&&!Object.keys(c.achievements).length&&!('qs'in c.D)&&c.fix.includes('lainnya')}
+};
+let gagal=0;for(const n in kasus){let ok,e='';try{ok=await p.evaluate(f=>{mute=true;SET.narasi=0;window.mulai=()=>{closeM();S=fresh('Uji');started=false;S.ch=2;S.day=60;S.cd=20;S.cash=1e8;S.lastQ=85;B=null;for(const x of SCN)S.seen[x[0]]=1;for(const b in S.beans)S.beans[b]={g:5000,r:58};S.milk=[{n:9000,d:62}];S.syr=9000;S.pack=900};mulai();return(0,eval)('('+f+')')()},kasus[n].toString())}catch(x){e=x.message.split('\n')[0]}
+ if(ok!==true)gagal++;console.log(ok===true?'lulus ':'GAGAL ',n,e)}
+if(galat.length){gagal++;console.log('GAGAL  galat halaman:',galat.slice(0,3).join(' | '))}
+console.log(`${Object.keys(kasus).length-gagal} dari ${Object.keys(kasus).length} lulus`);await b.close();process.exit(gagal?1:0);
