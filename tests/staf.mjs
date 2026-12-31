@@ -1,0 +1,22 @@
+/* Uji staf dan kapasitas. Jalankan: node tests/staf.mjs
+   Butuh Playwright (npm i -g playwright). Memakai peramban kosong, jadi simpananmu sendiri aman. */
+import {createRequire} from 'node:module';import {execSync} from 'node:child_process';
+const muat=()=>{for(const d of[import.meta.url,execSync('npm root -g').toString().trim()+'/'])try{return createRequire(d)('playwright')}catch(e){}throw Error('Playwright belum terpasang')};
+const b=await muat().chromium.launch(),p=await b.newPage(),galat=[];p.on('console',m=>m.text().startsWith('info')&&console.log('       '+m.text().slice(5)));p.on('pageerror',e=>galat.push(e.message));await p.goto(new URL('../index.html',import.meta.url).href);await p.waitForTimeout(200);
+/* tiap kasus berjalan di kedai Babak 2 hari ke-60 tanpa adegan yang menunggu */
+const kasus={
+ 'Bayu bisa direkrut mulai Babak 3 dan digaji':()=>{S.ch=2;const a=staffList().includes('bayu');S.ch=3;hire('bayu');return !a&&staffList().includes('bayu')&&S.staff.bayu.wage==2200000&&bills().some(x=>x[0].startsWith('Gaji Bayu'))},
+ 'skill, stamina, dan keahlian mengubah kapasitas':()=>{S.ch=4;hire('sari');const x=S.staff.sari;x.skill=60;const a=staffCap('sari');x.skill=80;const c=staffCap('sari');x.stam=20;const d=staffCap('sari');x.stam=100;x.sp='cepat';const e=staffCap('sari');x.sp='teliti';return a==46&&c>a&&d<c&&e>c&&staffCap('sari')<c},
+ 'keahlian butuh skill 60, dibayar, dan tidak bisa langsung diganti':()=>{S.ch=3;hire('dimas');const x=S.staff.dimas;x.skill=55;const a=pilihSpesial('dimas','cepat');x.skill=65;const k=S.cash,o=S.mon.oth,c=pilihSpesial('dimas','cepat'),d=pilihSpesial('dimas','teliti');if(a||!c||d||S.cash!=k-SPES.biaya||S.mon.oth!=o+SPES.biaya)return false;S.day+=14;return pilihSpesial('dimas','teliti')&&x.sp=='teliti'},
+ 'teliti menaikkan mutu, cepat menurunkannya sedikit':()=>{S.ch=4;hire('tio');S.sop={aren:{b:'blend',q:95,dose:15,g:4,t:93}};S.beans.blend={g:9000,r:S.day-5};const r=sp=>{S.staff.tio.sp=sp;let a=0;for(let i=0;i<3000;i++)a+=staffQ('tio','aren');return a/3000},n=r(undefined),t=r('teliti'),c=r('cepat');return t>n+2&&c<n-1&&c>n-5},
+ 'staf ramah memberi tip dan kesabaran':()=>{S.ch=3;hire('sari');const a=sabarF();S.staff.sari.sp='ramah';const c=sabarF();S.staff.sari.on=false;return a==1&&c>1&&sabarF()==1&&tipStaf('sari')==.04},
+ 'staf berbagi antrean menurut kapasitasnya':()=>{siap(4,['sari','bayu']);S.phase='open';S.dm=demand();S.total=5;S.left=0;S.queue=[];S.walk=30;staffWork(true);const a=S.staff.sari.did,c=S.staff.bayu.did;return a+c>=29&&a+c<=31&&a>c},
+ 'satu hari dilewati menjual sesuai kapasitas':()=>{siap(4,['sari']);const k=kapasitas(),t=total(demand());simDay();const j=S.D.cups+S.D.scups;return t>k&&j>k*.93&&j<k*1.07},
+ 'dengan tiga staf terlatih, kapasitas seimbang dengan peminat di tiap babak':()=>{for(const[c,l]of[[3,['dimas','sari','bayu']],[4,['dimas','sari','rani']],[5,['dimas','sari','rani']]]){siap(c,l);S.rev=[{s:4.6,t:''}];S.rb=0;S.lastQ=88;for(const k of l)S.staff[k].skill=75;const r=total(demand())/kapasitas();console.log('info Babak',c,'peminat / kapasitas',r.toFixed(2));if(r>1.15||r<.65)throw Error(c+' '+r)}return true},
+ 'tab Staf tampil di semua keadaan':()=>{for(const c of[3,4,5]){siap(c,['dimas','sari','bayu']);S.staff.sari.sp='ramah';S.staff.sari.sd=S.day;S.staff.sari.skill=70;S.staff.dimas.skill=70;sub='staf';if(/undefined|NaN/.test(vUsaha()))return false}return true},
+ 'simpanan dengan keahlian tidak dikenal diperbaiki':()=>{siap(4,['sari']);const a=migrate(JSON.parse(JSON.stringify(S)));const o=JSON.parse(JSON.stringify(S));o.staff.sari.sp='terbang';const c=migrate(o);return !a.fix&&!('sp'in c.staff.sari)&&c.fix.includes('staf')}
+};
+let gagal=0;for(const n in kasus){let ok,e='';try{ok=await p.evaluate(f=>{mute=true;SET.narasi=0;window.mulai=()=>{closeM();S=fresh('Uji');started=false;S.ch=2;S.day=60;S.cd=20;S.cash=1e8;S.lastQ=85;B=null;for(const x of SCN)S.seen[x[0]]=1};window.siap=(c,l)=>{mulai();S.ch=c;for(const k of l)hire(k);for(const m of menus())S.sop[m]={b:MENU[m].bean,q:90,dose:MENU[m].dose,g:4,t:93};for(const b in S.beans)S.beans[b]={g:90000,r:S.day-5};S.milk=[{n:9000,d:S.day}];S.syr=9000;S.pack=9000};mulai();return(0,eval)('('+f+')')()},kasus[n].toString())}catch(x){e=x.message.split('\n')[0]}
+ if(ok!==true)gagal++;console.log(ok===true?'lulus ':'GAGAL ',n,e)}
+if(galat.length){gagal++;console.log('GAGAL  galat halaman:',galat.slice(0,3).join(' | '))}
+console.log(`${Object.keys(kasus).length-gagal} dari ${Object.keys(kasus).length} lulus`);await b.close();process.exit(gagal?1:0);
