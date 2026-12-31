@@ -36,3 +36,26 @@ function tutupBukuCabang(){const rugi=[];for(const k in S.br){const x=S.br[k];x.
 function konsolidasi(lalu){const M=lalu?S.lm:S.mon;if(!M)return null;const ks=Object.keys(S.br).filter(k=>S.br[k][lalu?'bk':'bl']),b=k=>S.br[k][lalu?'bk':'bl'],own=ks.filter(k=>S.br[k].t=='own');
  const kotor=M.sales-M.cogs-M.waste-M.svc-M.oth,pusat=lalu?kotor-M.fix-M.wage-own.reduce((a,k)=>a+labaB(b(k)),0):kotor-own.reduce((a,k)=>a+b(k).s-b(k).h-b(k).w,0)-(tetapUtama().reduce((a,x)=>a+x[1],0)+Object.values(S.staff).reduce((a,x)=>a+x.wage,0)+BUDI)*M.days/30;
  const l=[['pusat','Flagship dan kantor pusat',pusat],...ks.map(k=>[k,DIST[k].n+(S.br[k].t=='own'?'':', mitra'),labaB(b(k))])];return{l,n:M.days,t:l.reduce((a,x)=>a+x[2],0)}}
+/* Sumber biji tiap cabang sendiri: S.br[k].sb. p = harga biji yang dibeli di luar pusat (dikali harga pemasok), q = penurunan mutu kalau seluruh biji hari itu dari luar pusat */
+const SUMBER={
+ pusat:{n:'Pusat saja',x:'Termurah dan mutunya terjaga, asal stok pusat cukup. Kalau habis, memakai biji darurat dengan mutu −15',p:1,q:15},
+ campur:{n:'Pusat dan cadangan lokal',x:'Kekurangannya ditutup pemasok setempat. Harga bijinya +12% dan mutu −6',p:1.12,q:6},
+ lokal:{n:'Pemasok lokal',x:'Tidak memakai stok pusat sama sekali. Harga biji pemasok +5% dan mutu −5',p:1.05,q:5}};
+const sumber=k=>SUMBER[S.br[k].t=='own'&&S.br[k].sb]||SUMBER.pusat,dariPusat=k=>S.br[k].t=='own'&&S.br[k].sb!='lokal';
+function pilihSumber(k,id){const x=S.br[k];if(S.phase!='prep'||!live5(k)||x.t!='own'||!SUMBER[id]||(x.sb||'pusat')==id)return false;x.sb=id;return true}
+/* biji pusat dibanding kebutuhan semua cabang sampai jadwal kirim berikutnya, dikurangi kebutuhan flagship hari ini */
+function cekKirim(){const g={},own=netNeedFlag();for(const k of act('own')){if(!dariPusat(k))continue;const n=brNeed(k);for(const b in n)g[b]=(g[b]||0)+Math.max(0,n[b]*nextDel()*1.25-(S.br[k].st[b]||0))}
+ return Object.keys(g).filter(b=>g[b]>=1).map(b=>({b,ada:Math.max(0,S.beans[b].g-(own[b]||0)),perlu:g[b]}))}
+/* Kontrak mitra: S.br[k].kt. f = biaya lisensi yang diterima, r = royalti dari omzet, l = bagian laba, m = modal ikut serta (bagian biaya buka), a = biaya pengawasan per bulan, q = mutu */
+const KONTRAK={
+ lisensi:{n:'Lisensi biasa',f:1,r:0,l:0,m:0,a:0,q:.95,x:()=>`Royalti ${persenR(royR())} dari omzet. Kendalimu paling kecil, jadi mutunya sedikit di bawah cabang sendiri.`},
+ awasi:{n:'Lisensi dengan pengawasan',f:.6,r:.03,l:0,m:0,a:1e6,q:.98,x:()=>`Royalti ${persenR(royR()+.03)} dari omzet. Biaya pengawasan ${rp(1e6)} per bulan, mutunya lebih terjaga.`},
+ bagi:{n:'Usaha patungan',f:0,r:0,l:.3,m:.3,a:0,q:.99,x:()=>'Kamu ikut menanam 30% modal dan mendapat 30% laba bulanan. Kalau cabangnya rugi, kamu ikut menanggung.'}};
+const persenR=x=>(Math.round(x*1000)/10).toLocaleString('id-ID')+'%';
+const kontrak=k=>KONTRAK[S.br[k].t=='fr'&&S.br[k].kt]||KONTRAK.lisensi;
+/* uang saat tanda tangan: positif diterima, negatif dibayar. Biaya lisensi hanya sekali per distrik */
+const uangKontrak=(k,id)=>Math.round(licFee(k)*KONTRAK[id].f-capex(k)*KONTRAK[id].m);
+const bisaKontrak=(k,id)=>S.phase=='prep'&&!S.br[k]&&!!KONTRAK[id]&&canLic(k)&&S.cash+uangKontrak(k,id)>=0;
+function buatKontrak(k,id,p){if(!bisaKontrak(k,id))return false;S.cash+=uangKontrak(k,id);if(KONTRAK[id].f)S.lic[k]=1;S.br[k]={t:'fr',o:S.day+7,m:70,st:{},p,kt:id};return true}
+/* bagian pemain dari satu hari di cabang mitra. gt = gram biji, biaya = bahan selain biji */
+function bagianMitra(k,rev,oth,gt,biji){const K=kontrak(k),C=DIST[k],jual=gt/1000*MARK;if(K.l)return(rev-oth-biji-(oth+biji)*C.w-(C.rent+C.sal+C.op)/30)*K.l+jual;return rev*(royR()+K.r)-K.a/30+jual}
