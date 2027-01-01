@@ -112,7 +112,7 @@ const PGG={
  trans_ch2_to_ch3_ruko:[[0,'teras','sore']],ch3_sc1_barista_pertama:[[0,'ruko','pagi']],ch3_sc2_tamu_diam_diam:[[0,'ruko']],trans_ch3_to_ch4_roastery:[[0,'rukomalam']],
  ch4_sc1_batch_perdana:[[0,'roastery','pagi']],ch4_sc2_nama_dilirik:[[0,'flagship','sore','hendra']],trans_ch4_to_ch5_peta_kota:[[0,'petakota']],
  ch5_sc1_senin_kamis:[[0,'bongkarmuat']],ch5_sc2_mitra_pertama:[[0,'rapat']],
- ending_1_independen:[[0,'akhir1']],ending_2_imperium:[[0,'markas']],ending_3_cukup:[[0,'akhir3']],
+ ending_1_independen:[[0,'akhir1']],ending_2_imperium:[[0,'markas']],ending_3_cukup:[[0,'akhir3']],ending_4_bersama:[[0,'flagship','sore']],
  dilemma_investor_b4:[[0,'pojokroastery']],dilemma_price_war_b34:[[0,'seberang']],dilemma_franchise_scandal_b5:[[0,'ponsel','','nadia'],[2,'gudang','','nadia']]};
 const RUMAH={1:'kamar',2:'teras',3:'ruko',4:'flagship',5:'flagship'};
 function panggungDi(id,i){const l=PGG[id];if(l)return l.filter(x=>x[0]<=i).pop();
