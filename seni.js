@@ -142,3 +142,11 @@ const TEGANG=/^(dilemma_|tuntutan|evt_(gasket|blackout|chiller|queue|temanggung)
 function suaraKini(){if(!S||!started)return;const c=S.sc,buka=S.phase=='open',deras=S.ev=='evt_heavy_rain'||c&&panggungDi(c.id,c.i)[2]=='hujan',a={};
  musik(c&&c.id.startsWith('ending')?'haru':c&&TEGANG.test(c.id)?'tegang':['','kamar','teras','ruko','roastery','kota'][S.ch]);
  if(deras)a.hujan=S.ch>2?.35:.6;if(S.ch==1)a.malam=.5;else if(S.ch==2&&!deras)a.pagi=.6;if(S.ch>1&&!(c&&/malam/.test(panggungDi(c.id,c.i).join())))a.kafe=(buka?.55:.2)*(S.ch==2?.6:1);suasana(a)}
+
+/* ================= IRAMA HEMAT ================= */
+/* Gerakan yang berulang terus (uap, napas, awan) digambar 20 kali per detik, bukan 60, supaya HP tidak cepat panas.
+   Saat jendela terbuka, gerakan di belakangnya berhenti. Gerakan sekali jalan (koin, cap, pelanggan datang) tidak disentuh. Dipanggil dari loop(). */
+const IRAMA={tik:48,cari:400};let ulang=new Set(),tikT=0,cariT=0;
+function iramaHemat(t){const d=t-tikT;if(d<IRAMA.tik)return;tikT=t;
+ if(t-cariT>IRAMA.cari){cariT=t;for(const a of ulang)if(!a.effect?.target?.isConnected||a.playState!='paused')ulang.delete(a);for(const a of document.getAnimations())if(a.playState=='running'&&a.effect?.getTiming().iterations===Infinity){a.pause();ulang.add(a)}}
+ const tutup=modalOn(),s=$('sheet');for(const a of ulang)if(!tutup||s.contains(a.effect?.target))a.currentTime+=Math.min(d,250)}
