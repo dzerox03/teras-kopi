@@ -20,6 +20,7 @@ Tanpa proses build. Kemajuan tersimpan di peramban masing-masing pemain. Simpana
 - `tests/kejadian.mjs`: uji kejadian bercabang. Jalankan `node tests/kejadian.mjs`.
 - `tests/cabang.mjs`: uji jaringan cabang. Jalankan `node tests/cabang.mjs`.
 - `tests/akhir.mjs`: uji keempat akhir cerita. Jalankan `node tests/akhir.mjs`.
+- `tests/performa.mjs`: uji irama gerakan, kecepatan hitungan, dan ukuran simpanan. Jalankan `node tests/performa.mjs`.
 - `tests/endless.mjs`: uji musim dan proyek Mode Endless, serta celah untuk menggandakan uang. Jalankan `node tests/endless.mjs`.
 - `tests/gaya.mjs`: uji kustomisasi. Jalankan `node tests/gaya.mjs`.
 - `tests/riset.mjs`: uji riset kopi. Jalankan `node tests/riset.mjs`.
