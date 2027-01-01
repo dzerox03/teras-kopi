@@ -32,6 +32,8 @@ function rapikan(o){const ada=Number.isFinite,obj=x=>!!x&&typeof x=='object'&&!A
  angka(o.mon,newMon(),'laporan');{const D=newDay(),n=fix.size;let kosong=0;for(const k in D)if(!(k in o.D)||Array.isArray(D[k])&&!Array.isArray(o.D[k])){kosong=1;o.D[k]=D[k]}angka(o.D,D,'laporan');if('qs'in o.D&&!(Array.isArray(o.D.qs)&&o.D.qs.every(x=>typeof x=='string')))delete o.D.qs;if(o.phase=='report'&&(fix.size>n||kosong||!ada(o.D.net)))o.phase='prep'}
  if(!['prep','open','report'].includes(o.phase)||o.phase=='open'&&!obj(o.dm)){salah('hari');o.phase='prep';o.queue=[]}
  if(o.sc&&!((ST[o.sc.id]||EVT[o.sc.id])&&ada(o.sc.i))){salah('cerita');o.sc=null}if(o.pend&&!EVT[o.pend]){salah('cerita');o.pend=null}if(o.end&&!END[o.end]){salah('cerita');delete o.end}
+ for(const k in o.proyek)if(!PROYEK[k]||!(Number.isInteger(o.proyek[k])&&o.proyek[k]>0)){salah('lainnya');delete o.proyek[k]}
+ if(o.musim){const m=o.musim;if(!obj(m)||!MUSIM[m.j]||!ada(m.b)){salah('lainnya');o.musim=null}else{angka(m,{n:1,a:o.day,l:0,g:0,k:0,tl:MUS.min,tg:0,om:0,bt:0,tot:0},'lainnya');if(!obj(m.h0))m.h0={};angka(m.h0,{khusus:o.hit.khusus||0,harian:o.hit.harian||0},'lainnya');if(!obj(m.r)||!MUSIM[m.r.j])m.r=null}}
  if(fix.size)o.fix=[...fix];return o}
 /* Simpanan v1: kemajuan dipertahankan, angka dan urutan ceritanya disesuaikan ke rancangan v4. */
 function v1ke2(o){const s=fresh(String(o.name||'Teras Kopi').slice(0,22)),k=clamp(+o.ch||1,1,3);
