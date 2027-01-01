@@ -11,7 +11,7 @@ Tanpa proses build. Kemajuan tersimpan di peramban masing-masing pemain. Simpana
 - `index.html`: jalannya permainan dan tampilan.
 - `js/data/`: biji, menu, dan harga (`recipes.js`), babak, alat, dan staf (`chapters.js`), naskah cerita dan kejadian (`story.js`), kejadian bercabang (`events.js`), serta kedai pesaing (`competitors.js`).
 - `js/core/`: keadaan permainan (`state.js`), migrasi simpanan (`migration.js`), serta penyimpanan dan cadangan (`save.js`).
-- `js/systems/`: aturan permainan per sistem. Loyalitas pelanggan tetap (`customer.js`), akibat pilihan di kejadian (`event.js`), tugas dan pencapaian (`quest.js`), persaingan (`competitor.js`), tren, promosi, dan reputasi digital (`market.js`), staf dan kapasitas (`employee.js`), kemampuan pemain (`skill.js`), riset kopi (`research.js`), penampilan pemain dan kedai (`custom.js`), cabang: manajer, kebijakan, sumber biji, kemitraan, dan pembukuan (`expansion.js`), serta musim dan proyek di Mode Endless (`endless.js`).
+- `js/systems/`: aturan permainan per sistem. Loyalitas pelanggan tetap (`customer.js`), akibat pilihan di kejadian (`event.js`), tugas dan pencapaian (`quest.js`), persaingan (`competitor.js`), tren, promosi, dan reputasi digital (`market.js`), staf dan kapasitas (`employee.js`), kemampuan pemain (`skill.js`), riset kopi (`research.js`), penampilan pemain dan kedai (`custom.js`), cabang: manajer, kebijakan, sumber biji, kemitraan, dan pembukuan (`expansion.js`), musim dan proyek di Mode Endless (`endless.js`), dan penentu akhir cerita, jejak pilihan, serta album (`ending.js`).
 - `seni.js`: ilustrasi dan animasi (SVG dan CSS, tanpa berkas gambar).
 - `suara.js`: musik, suasana, efek, dan narasi.
 - `pelanggan.js`: pelanggan tetap, pesanan biasanya, dan ceritanya.
@@ -19,6 +19,7 @@ Tanpa proses build. Kemajuan tersimpan di peramban masing-masing pemain. Simpana
 - `tests/simpanan.mjs`: uji ketahanan simpanan. Jalankan `node tests/simpanan.mjs` (butuh Playwright).
 - `tests/kejadian.mjs`: uji kejadian bercabang. Jalankan `node tests/kejadian.mjs`.
 - `tests/cabang.mjs`: uji jaringan cabang. Jalankan `node tests/cabang.mjs`.
+- `tests/akhir.mjs`: uji keempat akhir cerita. Jalankan `node tests/akhir.mjs`.
 - `tests/endless.mjs`: uji musim dan proyek Mode Endless, serta celah untuk menggandakan uang. Jalankan `node tests/endless.mjs`.
 - `tests/gaya.mjs`: uji kustomisasi. Jalankan `node tests/gaya.mjs`.
 - `tests/riset.mjs`: uji riset kopi. Jalankan `node tests/riset.mjs`.

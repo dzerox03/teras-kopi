@@ -57,5 +57,6 @@ const kontrak=k=>KONTRAK[S.br[k].t=='fr'&&S.br[k].kt]||KONTRAK.lisensi;
 const uangKontrak=(k,id)=>Math.round(licFee(k)*KONTRAK[id].f-capex(k)*KONTRAK[id].m);
 const bisaKontrak=(k,id)=>S.phase=='prep'&&!S.br[k]&&!!KONTRAK[id]&&canLic(k)&&S.cash+uangKontrak(k,id)>=0;
 function buatKontrak(k,id,p){if(!bisaKontrak(k,id))return false;S.cash+=uangKontrak(k,id);if(KONTRAK[id].f)S.lic[k]=1;S.br[k]={t:'fr',o:S.day+7,m:70,st:{},p,kt:id};return true}
+const mitraF=()=>S.end=='ending_4_bersama'?1.2:1;
 /* bagian pemain dari satu hari di cabang mitra. gt = gram biji, biaya = bahan selain biji */
-function bagianMitra(k,rev,oth,gt,biji){const K=kontrak(k),C=DIST[k],jual=gt/1000*MARK;if(K.l)return(rev-oth-biji-(oth+biji)*C.w-(C.rent+C.sal+C.op)/30)*K.l+jual;return rev*(royR()+K.r)-K.a/30+jual}
+function bagianMitra(k,rev,oth,gt,biji){const K=kontrak(k),C=DIST[k],jual=gt/1000*MARK;if(K.l){const u=(rev-oth-biji-(oth+biji)*C.w-(C.rent+C.sal+C.op)/30)*K.l;return(u>0?u*mitraF():u)+jual}return rev*(royR()+K.r)*mitraF()-K.a/30+jual}
