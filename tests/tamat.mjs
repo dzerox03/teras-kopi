@@ -40,10 +40,13 @@ window.SIM=(pol,maxd=1500)=>{let _s=pol.benih||1,_t=1.8e12;Math.random=()=>{_s=_
 const asli=save,ur=x=>Array.isArray(x)?x.map(ur):x&&typeof x=='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,ur(x[k])])):x;window.REK={};window.BEDA=[];let N=0;
 save=function(up){asli(up);if(N++%7)return;const raw=JSON.stringify(S),m=migrate(JSON.parse(raw));if(m.fix||JSON.stringify(ur(m))!==JSON.stringify(ur(JSON.parse(raw))))BEDA.push([S.day,S.phase,m.fix].join());
  if(S.cd>12||S.ch==1&&S.cd>4||S.sc||S.end)REK['babak'+S.ch+(S.end?'-tamat':S.sc?'-adegan':'-'+S.phase)]=raw}}
-async function main(k){const b=await chromium.launch();try{const p=await b.newPage({viewport:{width:390,height:844}}),galat=[];p.on('pageerror',e=>galat.push(e.message));await p.goto(U);await p.evaluate('('+pasang+')()');const r=await p.evaluate(x=>SIM(x),GAYA[k]);
+async function main(k,benih=1){const b=await chromium.launch();try{const p=await b.newPage({viewport:{width:390,height:844}}),galat=[];p.on('pageerror',e=>galat.push(e.message));await p.goto(U);await p.evaluate('('+pasang+')()');const r=await p.evaluate(x=>SIM(x),{...GAYA[k],benih});
  const q=await p.evaluate(async()=>({s:[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(S))))].slice(0,6).map(x=>x.toString(16).padStart(2,'0')).join(''),beda:BEDA.slice(0,3),R:REK,end:S.end||'',hari:S.day}));
  const salah=[...galat.slice(0,3),...q.beda,...(q.end?[]:['tidak tamat']),...(r.bust?['bangkrut '+r.bust+' kali']:[])];return{k,salah,r,q}}catch(e){return{k,salah:[e.message.slice(0,300)]}}finally{await b.close()}}
-const mau=arg.find(x=>!x.startsWith('--'))?.split(',')||Object.keys(GAYA),h=await Promise.all(mau.map(main));let gagal=0;
+const mau=arg.find(x=>!x.startsWith('--'))?.split(',')||Object.keys(GAYA),nb=+(arg.find(x=>x.startsWith('--benih='))?.slice(8)||1);
+/* --benih=5 mengulang tiap gaya dengan lima deret angka acak dan hanya mencetak hari tamatnya; satu deret saja terlalu bergantung pada nasib untuk menilai keseimbangan */
+if(nb>1){const q=mau.flatMap(k=>Array.from({length:nb},(_,i)=>[k,i+1])),o={};await Promise.all(Array.from({length:4},async()=>{while(q.length){const[k,i]=q.shift(),x=await main(k,i);(o[k]=o[k]||[]).push(x.salah.length?NaN:+x.r.end.match(/h(\d+)/)[1]);if(x.salah.length)console.log('GAGAL ',k,i,x.salah.join(' | '))}}));let t=0;for(const k of mau){const a=o[k].reduce((a,b)=>a+b,0)/nb;t+=a/mau.length;console.log(k,o[k].sort((a,b)=>a-b).join(' '),'rata-rata',Math.round(a))}console.log('rata-rata semua gaya',Math.round(t));process.exit(Number.isNaN(t)?1:0)}
+const h=await Promise.all(mau.map(k=>main(k)));let gagal=0;
 for(const x of h){if(x.salah.length)gagal++;console.log(x.salah.length?'GAGAL ':'lulus ',x.k,x.r?`${x.r.end}, dimainkan ${x.r.act0} hari, simpanan ${Math.round(x.r.save/1024)} KB, sidik ${x.q.s}`:'',x.salah.join(' | '));if(rinci&&x.r)console.log('   '+x.r.log.join('\n   '))}
 if(process.env.SIMPAN)writeFileSync(process.env.SIMPAN,JSON.stringify(h[0].q.R));
 console.log(`${h.length-gagal} dari ${h.length} lulus`);process.exit(gagal?1:0);

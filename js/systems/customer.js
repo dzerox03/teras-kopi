@@ -23,5 +23,5 @@ function ubahLoyal(k,n,a,datang=true){const x=orang(k),l=Math.round(Math.min(100
 function kecewaTamu(o,sebab){if(!o.id)return;const v={tolak:[-5,'pesanannya ditolak'],tunggu:[PEKA[o.id]=='tunggu'?-12:-8,'pulang karena terlalu lama menunggu'],tutup:[-5,'kedai tutup sebelum dilayani']}[sebab];ubahLoyal(o.id,v[0],[v[1]])}
 /* yang setia mengajak teman, yang kecewa bercerita ke orang lain. Dibatasi supaya bukan jalan pintas mencari uang */
 const loyalF=()=>1+Math.min(LOYAL.maks,Math.max(LOYAL.min,Object.keys(S.tetap).filter(k=>S.tetap[k].r.length||S.tetap[k].n).reduce((a,k)=>a+tingkat(k).f,0)));
-/* peluang mampir: makin loyal makin sering, yang kecewa datang lebih jarang tetapi selalu bisa kembali */
-const bobotTamu=k=>.4+loyal(k)/100,siapMampir=k=>S.day-(S.tetap[k]?.d??-9)>tingkat(k).j;
+/* jeda antarkunjungan: yang kecewa datang lebih jarang tetapi selalu bisa kembali. Peluang datangnya ada di routine.js */
+const siapMampir=k=>S.day-(S.tetap[k]?.d??-9)>tingkat(k).j;
