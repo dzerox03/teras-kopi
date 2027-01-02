@@ -12,5 +12,13 @@ addEventListener('blur',()=>{release()});document.addEventListener('visibilitych
 addEventListener('pageshow',e=>{if(e.persisted)aktifkan()});addEventListener('focus',()=>aktifkan());for(const x of['pointerdown','keydown','click'])document.addEventListener(x,e=>{if(aktifkan()){e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&b.id!='act'&&!b.disabled)bunyi(b.dataset.tab||b.dataset.sub?'pilih':'tuk',.55)},true);
 addEventListener('pointerdown',()=>{if(started)au()},true);
+/* tombol kembali perangkat, Esc, dan ketukan di luar jendela */
+try{posisi=history.state?.teras||0}catch(e){}
+addEventListener('popstate',e=>mundur(e.state?.teras||0));document.addEventListener('click',()=>setTimeout(jagaKembali));
+addEventListener('keydown',e=>{if(e.key!='Escape'||!started&&!modalOn())return;if(modalOn()?tutupM:B&&!A&&!B.o.free){e.preventDefault();kembali()}});
+$('modal').addEventListener('click',e=>{if(e.target.id=='modal'&&tutupM)tutupM()});
+/* galat yang tidak terduga: beri tahu sekali per menit, jangan diam-diam macet */
+let galatT=-1e9;const galat=()=>{if(!started||performance.now()-galatT<6e4)return;galatT=performance.now();toast('Ada gangguan. Kalau layar macet, muat ulang halaman')};
+addEventListener('error',e=>{if(e.error)galat()});addEventListener('unhandledrejection',galat);
 S=load();if(S)isiLama=isi();titleCard();sndI();requestAnimationFrame(loop);initCloud();
 {const h=window.claude?.hot;h?.snapshot?.(()=>({p:started}));h?.ready?.(d=>{if(d?.p&&S&&!started)start()})}
