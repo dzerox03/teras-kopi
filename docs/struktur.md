@@ -30,7 +30,7 @@ Urut dari atas ke bawah. Kelompok ini menjadi dasar pemisahan di Tahap 4.
 | seduhan beruntun: tiap mutu 85 ke atas menambah tip 4%, sampai 20% | `tipC`, `stars`, `scoreFx`, `sell`, `serve`, `staffQ`, `staffWork`, `cons`, `inc`, `settle`, `closeShop`, `nextDay` |
 | lewati 1-7 hari | `sopMenus`, `simDay`, `skipDays`, `skipReport`, `goals`, `ready`, `advance`, `stockIn`, `unit`, `buy`, `shopList`, `listCost`, `restock`, `service` |
 | SEDUH | `age`, `tasteP`, `base`, `has`, `startBrew`, `setBean`, `pullT`, `nextStep`, `press`, `release`, `end`, `capLangkah`, `drawVis`, `uapT`, `finish` |
-| LAYAR | `modalOn`, `modal`, `closeM`, `ask`, `report`, `render`, `vBar`, `vPrep`, `potret`, `angkaTanda`, `catatan`, `kartuTamu`, `barisQuest`, `kartuQuest`, `kartuHasilQuest`, `kartuPencapaian`, `kartuKeputusan`, `bukuTamu`, `daftarKata`, `persenF`, `fxNote`, `sl`, `vSet`, `vAct`, `kartuGaya`, `vRuang`, `uPasar`, `vUsaha`, `uStok`, `uMenu`, `uSop`, `uAlat`, `uSkill`, `uRiset`, `uStaf`, `uLap`, `vPeta` |
+| LAYAR | `modalOn`, `modal`, `closeM`, `ask`, `report`, `render`, `vBar`, `vPrep`, `potret`, `angkaTanda`, `catatan`, `kartuTamu`, `barisQuest`, `kartuQuest`, `kartuHasilQuest`, `kartuPencapaian`, `kartuKeputusan`, `bukuTamu`, `statusTamu`, `profilTamu`, `daftarKata`, `persenF`, `fxNote`, `sl`, `vSet`, `vAct`, `kartuGaya`, `vRuang`, `uPasar`, `vUsaha`, `uStok`, `uMenu`, `uSop`, `uAlat`, `uSkill`, `uRiset`, `uStaf`, `uLap`, `vPeta` |
 | BABAK 4: ROASTERY | `wd`, `crit`, `F`, `staffList`, `aura` |
 | harga biji mentah, racikan, dan stok hasil sangrai | `disc`, `cst`, `green`, `greenOf`, `roastCost`, `tasteOf`, `mixIn`, `compat`, `roastFx` |
 | antrean sangrai Budi: siap besok pagi, cacat 2% | `rcap`, `askBudi`, `roastReady`, `netNeed`, `autoRoast` |
