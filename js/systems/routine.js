@@ -18,3 +18,11 @@ function pilihTamu(){S.kabarT={};if(S.day<3)return[];const datang=[];
  datang.sort((a,b)=>b[1]-a[1]);return datang.slice(0,S.ch>1?2:1).map(x=>{S.kabarT[x[0]]={y:1,t:x[2]};return x[0]})}
 /* hujan deras: yang bekerja atau berjalan di luar lebih sering batal, tetapi selalu tersisa satu orang */
 function hujanTamu(){for(const k of[...S.tamu])if(S.tamu.length>1&&Math.random()<HIDUP[k].hujan){S.tamu=S.tamu.filter(x=>x!=k);S.kabarT[k]={y:0,t:'Tertahan hujan deras'}}}
+/* ---- saat hari dilewati: pelanggan tetap dilayani sesuai SOP. Loyalitas bisa naik sampai batas maks tetapi tidak turun,
+   dan keakraban berhenti satu langkah sebelum cerita berikutnya, jadi ceritanya tetap menunggu pemain membuka kedai sendiri.
+   mutu[m] = mutu rata-rata menu m hari itu. Mengembalikan siapa saja yang mampir. ---- */
+const LEWAT={maks:74};
+function tamuLewat(mutu){return S.tamu.filter(k=>{const T=TETAP[k],q=mutu[T.m];if(q==null)return false;
+ const x=orang(k),pas=q>=80&&bijiCocok(T.t).includes(defBean(T.m))&&priceNow(T.m)/MENU[T.m].price<=LOYAL.mahal,n=pas&&x.l<LEWAT.maks?1:0;
+ x.n++;x.d=S.day;if(pas)x.h=Math.max(x.h,Math.min(x.h+1,(AKRAB[adegan(k)]??1e9)-1));x.l+=n;
+ const c={d:S.day,n,a:[pas?'dilayani sesuai SOP, rasanya pas':'dilayani sesuai SOP'],s:1};if(x.r[x.r.length-1]?.s)x.r[x.r.length-1]=c;else x.r=[...x.r,c].slice(-LOYAL.riwayat);return true})}
