@@ -18,9 +18,9 @@ function nilaiKunjungan(k,{score,cocok,harga,p}){const a=[];let n=0;const tambah
  return{n,a}}
 const orang=k=>S.tetap[k]=S.tetap[k]||{h:0,n:0,d:0,l:LOYAL.awal,r:[]};
 /* datang = false untuk perubahan dari kejadian, bukan kunjungan */
-function ubahLoyal(k,n,a,datang=true){const x=orang(k),l=Math.round(Math.min(100,Math.max(0,x.l+n)));n=l-x.l;x.l=l;x.r=[...x.r,{d:S.day,n,a}].slice(-LOYAL.riwayat);if(datang){x.d=S.day;if(n>0)lapor({j:'loyal',n})}return n}
+function ubahLoyal(k,n,a,datang=true){const x=orang(k),l=Math.round(Math.min(100,Math.max(0,x.l+n)));n=l-x.l;x.l=l;x.r=[...x.r,{d:S.day,n,a}].slice(-LOYAL.riwayat);if(datang){x.d=S.day;delete x.u;if(n>0)lapor({j:'loyal',n})}return n}
 /* pelanggan tetap yang pulang tanpa dilayani */
-function kecewaTamu(o,sebab){if(!o.id)return;const v={tolak:[-5,'pesanannya ditolak'],tunggu:[PEKA[o.id]=='tunggu'?-12:-8,'pulang karena terlalu lama menunggu'],tutup:[-5,'kedai tutup sebelum dilayani']}[sebab];ubahLoyal(o.id,v[0],[v[1]])}
+function kecewaTamu(o,sebab){if(!o.id)return;const v={tolak:[-5,'pesanannya ditolak'],tunggu:[PEKA[o.id]=='tunggu'?-12:-8,'pulang karena terlalu lama menunggu'],tutup:[-5,'kedai tutup sebelum dilayani']}[sebab];ubahLoyal(o.id,v[0],[v[1]]);if(cekBerhenti(o.id))toast(TETAP[o.id].n+' berhenti datang')}
 /* yang setia mengajak teman, yang kecewa bercerita ke orang lain. Dibatasi supaya bukan jalan pintas mencari uang */
 const loyalF=()=>1+Math.min(LOYAL.maks,Math.max(LOYAL.min,Object.keys(S.tetap).filter(k=>S.tetap[k].r.length||S.tetap[k].n).reduce((a,k)=>a+tingkat(k).f,0)));
 /* jeda antarkunjungan: yang kecewa datang lebih jarang tetapi selalu bisa kembali. Peluang datangnya ada di routine.js */
