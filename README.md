@@ -16,6 +16,9 @@ Tanpa proses build. Kemajuan tersimpan di peramban masing-masing pemain. Simpana
 - `suara.js`: musik, suasana, efek, dan narasi.
 - `pelanggan.js`: pelanggan tetap, pesanan biasanya, dan ceritanya.
 - `media/`: berkas suara. Harus ikut disalin bersama `index.html`.
+- `docs/struktur.md`: aturan simpanan dan daftar fungsi.
+- `tests/semua.mjs`: menjalankan semua uji di bawah ini sekaligus. Jalankan `node tests/semua.mjs`.
+- `tests/tamat.mjs`: memainkan game sampai tamat dengan angka acak tetap, sebagai pembanding sebelum dan sesudah perubahan. Jalankan `node tests/tamat.mjs`.
 - `tests/simpanan.mjs`: uji ketahanan simpanan. Jalankan `node tests/simpanan.mjs` (butuh Playwright).
 - `tests/kejadian.mjs`: uji kejadian bercabang. Jalankan `node tests/kejadian.mjs`.
 - `tests/cabang.mjs`: uji jaringan cabang. Jalankan `node tests/cabang.mjs`.
@@ -29,6 +32,6 @@ Tanpa proses build. Kemajuan tersimpan di peramban masing-masing pemain. Simpana
 - `tests/pasar.mjs`: uji persaingan, tren, dan promosi. Jalankan `node tests/pasar.mjs`.
 - `tests/quest.mjs`: uji tugas dan pencapaian. Jalankan `node tests/quest.mjs`.
 - `tests/pelanggan.mjs`: uji loyalitas pelanggan. Jalankan `node tests/pelanggan.mjs`.
-- `tests/contoh-simpanan-v2.json`: simpanan versi lama dari permainan simulasi, bahan uji di atas.
+- `tests/contoh-simpanan-v1.json`, `-v2.json`, `-v3.json`: simpanan tiap versi dari permainan simulasi, bahan uji di atas.
 
 Musik dan efek suara disintesis khusus untuk game ini. Narasi cerita dibacakan suara sintetis dari model VoxCPM2 (OpenBMB, Apache-2.0), bukan rekaman orang.
