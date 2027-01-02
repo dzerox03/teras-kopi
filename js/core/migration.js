@@ -36,13 +36,34 @@ function rapikan(o){const ada=Number.isFinite,obj=x=>!!x&&typeof x=='object'&&!A
  if(o.sc&&!((ST[o.sc.id]||EVT[o.sc.id])&&ada(o.sc.i))){salah('cerita');o.sc=null}if(o.pend&&!EVT[o.pend]){salah('cerita');o.pend=null}if(o.end&&!END[o.end]){salah('cerita');delete o.end}
  for(const k in o.proyek)if(!PROYEK[k]||!(Number.isInteger(o.proyek[k])&&o.proyek[k]>0)){salah('lainnya');delete o.proyek[k]}
  if(o.musim){const m=o.musim;if(!obj(m)||!MUSIM[m.j]||!ada(m.b)){salah('lainnya');o.musim=null}else{angka(m,{n:1,a:o.day,l:0,g:0,k:0,tl:MUS.min,tg:0,om:0,bt:0,tot:0},'lainnya');if(!obj(m.h0))m.h0={};angka(m.h0,{khusus:o.hit.khusus||0,harian:o.hit.harian||0},'lainnya');if(!obj(m.r)||!MUSIM[m.r.j])m.r=null}}
- rapiRoast(o,salah);rapiKota(o,salah);
+ rapiRoast(o,salah);rapiKota(o,salah);rapiRinci(o,f,salah,angka,saring);
  if('jejak'in o&&!(Array.isArray(o.jejak)&&o.jejak.every(x=>typeof x=='string')))delete o.jejak;
  if(fix.size)o.fix=[...fix];return o}
+/* isi yang lebih dalam: kolom yang rusak diganti atau dibuang supaya tidak muncul sebagai NaN atau menghentikan tampilan */
+function rapiRinci(o,f,salah,angka,saring){const ada=Number.isFinite,obj=x=>!!x&&typeof x=='object'&&!Array.isArray(x),rasa=p=>Array.isArray(p)&&p.length==4&&p.every(ada),buang=(x,k,ok,n)=>{if(k in x&&!ok(x[k])){salah(n);delete x[k]}};
+ for(const k of['day','cd'])if(!Number.isInteger(o[k])){salah('hari');o[k]=Math.floor(o[k])}
+ {const l=Object.keys(f.bl),t=l.reduce((a,b)=>a+o.bl[b],0);if(t!=100||l.some(b=>o.bl[b]<0)||Object.keys(o.bl).length>l.length){salah('stok');o.bl=f.bl}}
+ for(const k of['sop','last'])for(const m in o[k]){const s=o[k][m],es=m.startsWith('iced');if((es||m.startsWith('v60'))&&obj(s)&&!('x'in s))s.x=es?30:16;if(s&&!(obj(s)&&BEANS[s.b]&&[s.g,s.t,s.dose].every(ada)&&(!('x'in s)||ada(s.x)))){salah('menu');delete o[k][m]}}
+ for(const m in f.price)if(o.price[m]<1000||o.price[m]>1e6){salah('menu');o.price[m]=f.price[m]}
+ for(const b in o.beans){if(!f.beans[b]||!obj(o.beans[b])){salah('stok');delete o.beans[b];continue}const x=o.beans[b];for(const[k,ok]of[['p',rasa],['dq',ada],['c',ada],['pf',v=>v==null||v=='beli'||!!PF[v]],['pv',v=>v==null||!!PV[v]]])buang(x,k,ok,'stok')}
+ saring('rq',x=>PF[x.pf]&&ada(x.c)&&rasa(x.p)&&(x.pv==null||PV[x.pv]),'stok');
+ saring('queue',x=>TASTE[x.t]&&typeof x.nm=='string'&&obj(x.l)&&['s','h','c'].every(k=>typeof x.l[k]=='string')&&(!x.sw||SWEET[x.sw])&&(!x.hv||typeof x.hv=='string'),'pelanggan');
+ saring('hist',x=>ada(x.d)&&ada(x.n),'laporan');
+ for(const x of o.debt)if(typeof x.n!='string'){salah('utang');x.n='Cicilan'}
+ if(o.lastQ<0||o.lastQ>100){salah('laporan');o.lastQ=clamp(o.lastQ,0,100)}
+ if('kpi'in o&&!ada(o.kpi)){salah('lainnya');o.kpi=o.flag.hendra_dual_tier&&!o.flag.hendra_dual_tier_kpi_passed?o.day+30:0}
+ if('due'in o&&!ada(o.due)){salah('utang');o.due=0}
+ if(o.lm!==null){if(obj(o.lm))angka(o.lm,newMon(),'laporan');else{salah('laporan');o.lm=null}if(o.lm&&'roy'in o.lm&&!ada(o.lm.roy)){salah('laporan');o.lm.roy=0}}
+ if('roy'in o.mon&&!ada(o.mon.roy)){salah('laporan');o.mon.roy=0}
+ if('lbr'in o){if(!obj(o.lbr)){salah('laporan');delete o.lbr}else for(const k in o.lbr)buang(o.lbr,k,ada,'laporan')}
+ for(const k in o.staff)buang(o.staff[k],'did',ada,'staf');
+ for(const k in o.br){const x=o.br[k];for(const b in x.st)if(!BEANS[b]||!ada(x.st[b])){salah('cabang');delete x.st[b]}for(const n of['q','gr','roy'])buang(x,n,ada,'cabang')}
+ if(o.dm!=null&&(!obj(o.dm)||!Object.values(o.dm).every(ada)||!Object.keys(o.dm).every(m=>MENU[m]))){salah('hari');delete o.dm;if(o.phase=='open'){o.phase='prep';o.queue=[]}}
+ if(o.sc&&!(Number.isInteger(o.sc.i)&&o.sc.i>=0)){salah('cerita');o.sc=null}}
 /* Simpanan v1: kemajuan dipertahankan, angka dan urutan ceritanya disesuaikan ke rancangan v4. */
-function v1ke2(o){const s=fresh(String(o.name||'Teras Kopi').slice(0,22)),k=clamp(+o.ch||1,1,3);
- Object.assign(s,{ch:k,day:Math.max(1,+o.day||1),cd:Math.max(1,+o.cd||1),cash:Math.max(+o.cash||0,[0,300000,3e6,8e6][k]),syr:+o.syr||0,pack:Math.max(25,+o.pack||0),milk:o.milk||[],health:clamp(o.health??100,0,100),brews:+o.brews||0,arts:+o.arts||0,pat:o.pat||1,xo:o.xo?4:0,at:+o.at||0,mig:1});
- s.svcD=s.day;s.evNext=s.day+3;if(o.rev?.length)s.rev=o.rev;if(o.hist)s.hist=o.hist.slice(-28);if(o.gear)for(const g in GEAR)if(o.gear[g])s.gear[g]=1;
+function v1ke2(o){const s=fresh(String(typeof o.name=='string'&&o.name||'Teras Kopi').slice(0,22)),k=clamp(+o.ch||1,1,3);
+ Object.assign(s,{ch:k,day:Math.max(1,+o.day||1),cd:Math.max(1,+o.cd||1),cash:Math.max(+o.cash||0,[0,300000,3e6,8e6][k]),syr:+o.syr||0,pack:Math.max(25,+o.pack||0),milk:Array.isArray(o.milk)?o.milk:[],health:clamp(o.health??100,0,100),brews:+o.brews||0,arts:+o.arts||0,pat:o.pat||1,xo:o.xo?4:0,at:+o.at||0,mig:1});
+ s.svcD=s.day;s.evNext=s.day+3;if(o.rev?.length)s.rev=o.rev;if(Array.isArray(o.hist))s.hist=o.hist.slice(-28);if(o.gear)for(const g in GEAR)if(o.gear[g])s.gear[g]=1;
  for(const b in s.beans)if(o.beans?.[b])s.beans[b]={g:+o.beans[b].g||0,r:+o.beans[b].r||0};
  for(const m in MENU){if(o.sop?.[m])s.sop[m]=o.sop[m];if(o.price?.[m])s.price[m]=o.price[m]}if(o.last)s.last={...o.last};if(k<3)delete s.sop.latte;
  if(o.seen?.intro&&(k>1||s.cd>1||o.hist?.length)){s.seen.ch1_sc1_malam_pertama=s.seen.ch1_sc2_tamu_pertama=1;s.flag.raka_paid=1}if(o.seen?.laras1||k>1)s.seen.laras1=1;

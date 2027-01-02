@@ -5,7 +5,7 @@ Catatan kerja untuk Teras Kopi 2.1. Daftar fungsi diperbarui setelah pemisahan `
 ## Aturan simpanan
 
 - Semua keadaan permainan ada di `S` dan bisa diubah ke JSON. Kunci `teras-kopi-v1` tidak diganti.
-- Kolom baru: beri nilai awal di `fresh()` (`js/core/state.js`) dan periksa isinya di `rapikan()` (`js/core/migration.js`). Simpanan lama terisi sendiri saat dimuat.
+- Kolom baru: beri nilai awal di `fresh()` (`js/core/state.js`) dan periksa isinya di `rapikan()` atau `rapiRinci()` (`js/core/migration.js`). Simpanan lama terisi sendiri saat dimuat.
 - Nomor versi (`VERSI`) naik hanya kalau bentuk kolom yang sudah ada berubah. Langkahnya ditambahkan sesudah `v2ke3`, dan kedai lama disalin ke `-lama` sebelum naik.
 - Nilai yang tidak sah diganti nilai aman dan dicatat di `S.fix`, supaya pemain diberi tahu.
 - Hanya tab yang memegang `teras-kopi-v1-tab-aktif` yang boleh menulis. Pakai `save()`, jangan menulis ke `localStorage` langsung.
@@ -42,7 +42,7 @@ Ukuran teks, kontras, dan gerakan ada di `TAMPIL` (`js/ui/settings.js`), disimpa
 | `js/ui/brew.js` | `nextStep`, `STEP`, `press`, `release`, `end`, `capLangkah`, `lt`, `drawVis`, `uapT`, `finish`, `FM`, `vSet`, `vAct` |
 | `js/systems/chapter4.js` | `BUDI`, `PF`, `wd`, `crit`, `F`, `staffList`, `aura`, `disc`, `cst`, `green`, `greenOf`, `roastCost`, `tasteOf`, `mixIn`, `compat`, `roastFx`, `rcap`, `askBudi`, `roastReady`, `netNeed`, `autoRoast`, `artSkill`, `okDl`, `proBill`, `day45` |
 | `js/ui/roast-game.js` | `RC`, `RG`, `roastGame` |
-| `js/systems/chapter5.js` | `DIST`, `BM`, `live5`, `royR`, `assets`, `brDrink`, `brTraf`, `brNeed`, `brQ`, `sendTo`, `netNeedFlag`, `isDel`, `day5`, `brDay`, `bills45`, `fixAll`, `openBr`, `licFee`, `license`, `pilihKontrak`, `canLic`, `closeBr`, `GS`, `guest`, `guestNext`, `makeOrder0`, `frBtn`, `goals45`, `closeSeason` |
+| `js/systems/chapter5.js` | `DIST`, `BM`, `live5`, `royR`, `assets`, `brDrink`, `brTraf`, `brNeed`, `brQ`, `sendTo`, `netNeedFlag`, `isDel`, `day5`, `brDay`, `bills45`, `fixAll`, `jumlahTagihan`, `cukupTagihan`, `ingatTagihan`, `openBr`, `licFee`, `license`, `pilihKontrak`, `canLic`, `closeBr`, `GS`, `guest`, `guestNext`, `makeOrder0`, `frBtn`, `goals45`, `closeSeason` |
 | `js/ui/bar.js` | `skipReport`, `report`, `vBar`, `vPrep`, `kartuTamu`, `barisQuest`, `kartuQuest`, `kartuHasilQuest`, `fxNote` |
 | `js/ui/room.js` | `kartuPencapaian`, `kartuKeputusan`, `statusTamu`, `bukuTamu`, `profilTamu`, `gayaBuka`, `kartuGaya`, `vRuang` |
 | `js/ui/business.js` | `uPasar`, `vUsaha`, `uStok`, `uMenu`, `uSop`, `uAlat`, `uSkill`, `uRiset`, `uStaf`, `uLap` |

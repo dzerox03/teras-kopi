@@ -34,7 +34,9 @@ function bills45(){if(S.ch<4)return[];const l=[['Gaji Budi',BUDI]];if(pajakKini(
  if(F('dimas_partner_track')){const n=S.mon.sales-S.mon.cogs-S.mon.waste-(monthly()*S.mon.days/30)-S.mon.oth-S.mon.svc;if(n>0)l.push(['Bagi hasil Dimas 5%',Math.round(n*.05)])}return l}
 const fixAll=()=>tetapUtama().reduce((a,x)=>a+x[1],0)+act('own').reduce((a,k)=>a+DIST[k].rent+DIST[k].op,0),wage45=()=>S.ch>3?BUDI+act('own').reduce((a,k)=>a+DIST[k].sal+gajiM(k),0):0;
 /* ---- buka, lisensi, tutup ---- */
-function openBr(k){const c=capex(k)+DIST[k].wc;ask(`Buka cabang ${DIST[k].n}?`,`Biaya ${rp(c)}: renovasi dan mesin ${rp(capex(k))}, modal kerja ${rp(DIST[k].wc)} untuk tagihan pertamanya. Branch Manager bergaji ${rp(BM)} sudah termasuk gaji tim. Cabang buka ${S.fast>0?3:14} hari lagi.`,[['Buka cabang',()=>{if(S.cash<c||S.br[k])return;S.cash-=c;S.br[k]={t:'own',o:S.day+(S.fast>0?3:14),m:75,st:{},wc:DIST[k].wc};if(S.fast>0)S.fast--;coin();save(1);render()}],['Nanti dulu',batal]])}
+/* uang yang tersisa setelah belanja besar masih cukup untuk tagihan akhir bulan? */
+const jumlahTagihan=()=>bills().reduce((a,x)=>a+x[1],0),cukupTagihan=c=>S.cash-c>=jumlahTagihan(),ingatTagihan=c=>cukupTagihan(c)?'':` Sisa kasmu nanti ${rp(Math.max(0,S.cash-c))}, sedangkan tagihan ${rp(jumlahTagihan())} ditagih ${billIn()?billIn()+' hari lagi':'hari ini'}.`;
+function openBr(k){const c=capex(k)+DIST[k].wc;ask(`Buka cabang ${DIST[k].n}?`,`Biaya ${rp(c)}: renovasi dan mesin ${rp(capex(k))}, modal kerja ${rp(DIST[k].wc)} untuk tagihan pertamanya. Branch Manager bergaji ${rp(BM)} sudah termasuk gaji tim. Cabang buka ${S.fast>0?3:14} hari lagi.${ingatTagihan(c)}`,[['Buka cabang',()=>{if(S.cash<c||S.br[k])return;S.cash-=c;S.br[k]={t:'own',o:S.day+(S.fast>0?3:14),m:75,st:{},wc:DIST[k].wc};if(S.fast>0)S.fast--;coin();save(1);render()}],['Nanti dulu',batal]])}
 /* biaya lisensi hanya dibayar sekali per distrik, supaya tutup-lalu-lisensikan-lagi tidak jadi sumber uang */
 const licFee=k=>S.lic[k]?0:FEE;
 function license(k,p){S.cash+=licFee(k);S.lic[k]=1;S.br[k]={t:'fr',o:S.day+7,m:70,st:{},p};coin();save(1)}
