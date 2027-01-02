@@ -1,7 +1,7 @@
 /* Roastery: gudang biji mentah. Dimuat sebelum skrip utama; tampilannya ada di js/ui/roastery.js.
    S.roast.gd[lot] = {k: kg, c: modal per kg, d: hari masuk rata-rata}; lot = kunci LOT atau nama asal untuk biji reguler.
    S.roast.lot[asal] = lot yang dipakai lebih dulu. Kekurangannya selalu dibeli reguler pada hari itu, seperti sebelum ada gudang. */
-const roastAwal=()=>({gd:{},lot:{gayo:'gayo',toraja:'toraja',robusta:'robusta'}});
+const roastAwal=()=>({gd:{},lot:{gayo:'gayo',toraja:'toraja',robusta:'robusta'},n:0,pv:{gayo:'sedang',toraja:'sedang',robusta:'sedang',blend:'sedang'},qc:'semua',log:[]});
 const bul3=x=>Math.round(x*1000)/1000;
 const asalLot=l=>LOT[l]?.g||(MENTAH[l]?l:null),namaLot=l=>LOT[l]?.n||MENTAH[l]+' reguler';
 const isiGudang=()=>bul3(Object.values(S.roast.gd).reduce((a,x)=>a+x.k,0)),kapGudang=()=>GUDANG.kap;
@@ -24,4 +24,28 @@ function ambilGudang(r){for(const[l,u]of r.ambil){const x=S.roast.gd[l];x.k=bul3
 function rapiRoast(o,salah){const r=o.roast,ada=Number.isFinite,obj=x=>!!x&&typeof x=='object'&&!Array.isArray(x),a=roastAwal();
  for(const k in a)if(!(k in r))r[k]=a[k];else if(Array.isArray(a[k])?!Array.isArray(r[k]):a[k]!==null&&(typeof a[k]!=typeof r[k]||typeof a[k]=='object'&&!obj(r[k]))){salah('stok');r[k]=a[k]}
  for(const l in r.gd){const x=r.gd[l];if(!asalLot(l)||!obj(x)||![x.k,x.c,x.d].every(ada)||x.k<0||x.c<0){salah('stok');delete r.gd[l]}}
- for(const g in a.lot)if(asalLot(r.lot[g])!=g){salah('stok');r.lot[g]=g}}
+ for(const g in a.lot)if(asalLot(r.lot[g])!=g){salah('stok');r.lot[g]=g}
+ for(const b in a.pv)if(!PV[r.pv[b]]){salah('stok');r.pv[b]='sedang'}
+ if(!ada(r.n)||r.n<0){salah('stok');r.n=0}if(!QC.aturan[r.qc]){salah('stok');r.qc='semua'}
+ const l=r.log.filter(x=>obj(x)&&BEANS[x.b]&&PF[x.pf]&&PV[x.pv]&&[x.d,x.k,x.s,x.n,x.c].every(ada));if(l.length<r.log.length){salah('stok');r.log=l}}
+/* ---- batch dan cek mutu ----
+   S.roast.n = nomor batch, S.roast.pv[biji] = lama pengembangan, S.roast.qc = aturan cek mutu,
+   S.roast.log = riwayat [{d, b, k, pf, pv, o: 'budi'|'kamu', s: nilai, dq: mutu, n: gram hasil, c: biaya per kg, t: 1 kalau ditolak}] */
+/* angka acak tetap per nomor batch, jadi memuat ulang simpanan tidak mengubah hasilnya */
+const acakBatch=(n,i)=>{let t=Math.imul(n*7+i+1,0x6D2B79F5);t=Math.imul(t^t>>>15,1|t);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296};
+const peluangBuruk=()=>QC.buruk,cacatDasar=()=>.02,sebarBatch=k=>k>=QC.besar?1.4:1;
+/* hasil sangrai Budi: biasanya dalam ±2, sesekali tidak rata */
+function hasilBudi(n,k){const buruk=acakBatch(n,3)<peluangBuruk(),s=(acakBatch(n,1)+acakBatch(n,2)-1)*3*sebarBatch(k);return{dq:Math.round(s+.4)-(buruk?7:0),cc:buruk?.03:0,buruk}}
+/* nilai cek mutu 0-100 dari mutu batch dan cacatnya */
+const nilaiBatch=(dq,cc)=>clamp(Math.round(86+dq*1.6-(cc-.02)*150),0,100);
+const catatBatch=x=>{S.roast.log=[x,...S.roast.log].slice(0,QC.riwayat);return x};
+/* batch Budi yang selesai: masuk stok atau dijual curah sesuai aturan */
+function terimaBudi(x){const r=S.roast,no=++r.n,h=hasilBudi(no,x.k),cc=cacatDasar()+(x.cc||0)+h.cc,dq=h.dq+(x.q||0),n=roastOut(x.k,x.pf,cc,x.pv),s=nilaiBatch(dq,cc),q=QC.aturan[r.qc],t=s<q.min;
+ if(q.min){S.cash-=QC.sampel;S.mon.oth+=QC.sampel}
+ if(t){const v=Math.round(x.c*QC.curah);S.cash+=v;S.mon.oth+=x.c-v}else mixIn(x.b,n,S.day-1,x.pf,dq,x.c/n*1000,x.p,x.pv);
+ return catatBatch({d:S.day,b:x.b,k:x.k,pf:x.pf,pv:x.pv||'sedang',o:'budi',s,dq:Math.round(dq*10)/10,n:Math.round(n),c:Math.round(x.c/n*1000),t:t?1:0})}
+/* batch yang disangrai pemain: langsung masuk stok; kembalikan() dipakai kalau pemain memilih menjualnya curah */
+function terimaSendiri(b,k,pf,dq,R){const r=S.roast,x=S.beans[b],dulu=JSON.parse(JSON.stringify(x)),pv=r.pv[b],cc=.08+R.cc,n=roastOut(k,pf,cc,pv);r.n++;mixIn(b,n,S.day,pf,dq+R.q,R.modal/n*1000,tasteOf(b,pf,R.dx),pv);
+ const c=catatBatch({d:S.day,b,k,pf,pv,o:'kamu',s:nilaiBatch(dq+R.q,cc),dq:Math.round((dq+R.q)*10)/10,n:Math.round(n),c:Math.round(R.modal/n*1000),t:0}),v=Math.round(R.modal*QC.curah);
+ return{c,n,v,jual(){if(c.t)return;S.beans[b]=dulu;S.cash+=v;S.mon.oth+=R.modal-v;c.t=1}}}
+const aturQc=k=>!!QC.aturan[k]&&(S.roast.qc=k,true),aturPv=(b,k)=>!!PV[k]&&b in S.roast.pv&&(S.roast.pv[b]=k,true);

@@ -11,3 +11,10 @@ const LOT={
 const MENTAH={gayo:'Arabica Gayo',toraja:'Arabica Toraja',robusta:'Robusta Temanggung'};
 /* kap = kg muat gudang, karung = ukuran beli dan potongannya, awet = hari sebelum mutu biji mentah turun */
 const GUDANG={kap:60,karung:[[10,1],[30,.95]],putaran:120,awet:120};
+/* Lama pengembangan: waktu antara first crack dan biji diturunkan. man = menu manual dan signature, su = menu susu, sst = tambahan susut, dx = pergeseran rasa */
+const PV={singkat:{n:'Singkat',man:2,su:-2,sst:0,dx:[-.2,.5,.1,-.4],x:'Lebih cerah. Menu manual dan signature +2, menu susu −2.'},
+ sedang:{n:'Sedang',man:0,su:0,sst:0,dx:[0,0,0,0],x:'Seimbang untuk semua menu.'},
+ panjang:{n:'Panjang',man:-2,su:2,sst:.01,dx:[.4,-.5,0,.4],x:'Lebih tebal. Menu susu +2, menu manual −2, susut +1%.'}};
+/* Cek mutu. min = nilai batch terendah yang boleh masuk stok. Batch yang ditolak dijual sebagai biji curah.
+   sampel = biaya per batch, buruk = peluang batch tidak rata, besar = kg mulai sulit rata, riwayat = jumlah batch yang dicatat */
+const QC={aturan:{semua:{n:'Terima semua',min:0},layak:{n:'Minimal 75',min:75},ketat:{n:'Minimal 84',min:84}},sampel:15000,curah:.55,buruk:.06,besar:10,riwayat:20};
