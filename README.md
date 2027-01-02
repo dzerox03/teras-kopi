@@ -9,9 +9,10 @@ Tanpa proses build. Kemajuan tersimpan di peramban masing-masing pemain. Simpana
 ## Isi berkas
 
 - `index.html`: jalannya permainan dan tampilan.
-- `js/data/`: biji, menu, dan harga (`recipes.js`), babak, alat, dan staf (`chapters.js`), naskah cerita dan kejadian (`story.js`), kejadian bercabang (`events.js`), kedai pesaing (`competitors.js`), serta kehidupan pelanggan tetap (`customers.js`, cerita lanjutannya di `stories.js`).
+- `js/data/`: biji, menu, dan harga (`recipes.js`), babak, alat, dan staf (`chapters.js`), naskah cerita dan kejadian (`story.js`), kejadian bercabang (`events.js`), kedai pesaing (`competitors.js`), serta kehidupan pelanggan tetap (`customers.js`, cerita lanjutannya di `stories.js`), dan lot biji mentah (`roastery.js`).
 - `js/core/`: keadaan permainan (`state.js`), migrasi simpanan (`migration.js`), serta penyimpanan dan cadangan (`save.js`).
-- `js/systems/`: aturan permainan per sistem. Loyalitas pelanggan tetap (`customer.js`), rutinitas mereka (`routine.js`), relasi, undangan, dan masukan (`relation.js`), cerita lanjutan (`saga.js`), akibat pilihan di kejadian (`event.js`), tugas dan pencapaian (`quest.js`), persaingan (`competitor.js`), tren, promosi, dan reputasi digital (`market.js`), staf dan kapasitas (`employee.js`), kemampuan pemain (`skill.js`), riset kopi (`research.js`), penampilan pemain dan kedai (`custom.js`), cabang: manajer, kebijakan, sumber biji, kemitraan, dan pembukuan (`expansion.js`), musim dan proyek di Mode Endless (`endless.js`), dan penentu akhir cerita, jejak pilihan, serta album (`ending.js`).
+- `js/systems/`: aturan permainan per sistem. Loyalitas pelanggan tetap (`customer.js`), rutinitas mereka (`routine.js`), relasi, undangan, dan masukan (`relation.js`), cerita lanjutan (`saga.js`), akibat pilihan di kejadian (`event.js`), tugas dan pencapaian (`quest.js`), persaingan (`competitor.js`), tren, promosi, dan reputasi digital (`market.js`), staf dan kapasitas (`employee.js`), kemampuan pemain (`skill.js`), riset kopi (`research.js`), penampilan pemain dan kedai (`custom.js`), cabang: manajer, kebijakan, sumber biji, kemitraan, dan pembukuan (`expansion.js`), musim dan proyek di Mode Endless (`endless.js`), dan penentu akhir cerita, jejak pilihan, serta album (`ending.js`), dan roastery: gudang biji mentah (`roastery.js`).
+- `js/ui/`: tampilan yang sudah dipisah dari `index.html` (`roastery.js`).
 - `seni.js`: ilustrasi dan animasi (SVG dan CSS, tanpa berkas gambar).
 - `suara.js`: musik, suasana, efek, dan narasi.
 - `pelanggan.js`: pelanggan tetap, pesanan biasanya, dan ceritanya.
@@ -20,6 +21,7 @@ Tanpa proses build. Kemajuan tersimpan di peramban masing-masing pemain. Simpana
 - `tests/semua.mjs`: menjalankan semua uji di bawah ini sekaligus. Jalankan `node tests/semua.mjs`.
 - `tests/tamat.mjs`: memainkan game sampai tamat dengan angka acak tetap, sebagai pembanding sebelum dan sesudah perubahan. Jalankan `node tests/tamat.mjs`.
 - `tests/simpanan.mjs`: uji ketahanan simpanan. Jalankan `node tests/simpanan.mjs` (butuh Playwright).
+- `tests/roastery.mjs`: uji roastery. Jalankan `node tests/roastery.mjs`.
 - `tests/kejadian.mjs`: uji kejadian bercabang. Jalankan `node tests/kejadian.mjs`.
 - `tests/cabang.mjs`: uji jaringan cabang. Jalankan `node tests/cabang.mjs`.
 - `tests/akhir.mjs`: uji keempat akhir cerita. Jalankan `node tests/akhir.mjs`.

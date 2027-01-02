@@ -1,0 +1,13 @@
+/* Roastery: lot biji mentah. Dimuat sebelum skrip utama; aturannya ada di js/systems/roastery.js. */
+/* Lot biji mentah. g = asal, h = harga dibanding biji reguler, q = mutu, dx = pergeseran rasa [body, asam, manis, pahit],
+   cc = tambahan cacat, ms = [hari mulai, lama] di dalam putaran 120 hari; tanpa ms berarti selalu ada. Biji reguler tidak ditulis di sini. */
+const LOT={
+ gayo_natural:{g:'gayo',n:'Gayo Natural',v:'Varietas Ateng, dijemur bersama buahnya',h:1.3,q:4,dx:[.4,-.8,1.4,-.2],cc:0,ms:[10,30],x:'Manis seperti buah matang'},
+ gayo_abyssinia:{g:'gayo',n:'Gayo Abyssinia',v:'Varietas Abyssinia, proses basah penuh',h:1.2,q:3,dx:[-.4,1,.6,-.3],cc:0,ms:[70,30],x:'Asam cerah dan bersih'},
+ toraja_tipika:{g:'toraja',n:'Toraja Typica',v:'Varietas Typica, proses basah penuh',h:1.25,q:4,dx:[0,.6,1,-.4],cc:0,ms:[40,30],x:'Lembut, manis, sedikit floral'},
+ toraja_giling:{g:'toraja',n:'Toraja Giling Basah',v:'Campuran varietas, digiling saat masih lembap',h:.88,q:-2,dx:[.8,-.9,-.2,.5],cc:.01,x:'Lebih murah, tebal dan membumi'},
+ robusta_madu:{g:'robusta',n:'Temanggung Madu',v:'Robusta petik merah, proses madu',h:1.25,q:4,dx:[-.5,.4,1.3,-1.4],cc:0,ms:[25,30],x:'Jauh lebih manis dan tidak terlalu pahit'},
+ robusta_curah:{g:'robusta',n:'Temanggung Curah',v:'Robusta petik campur, tidak disortir',h:.72,q:-5,dx:[.2,-.3,-.6,.8],cc:.03,x:'Paling murah, tetapi mutunya turun'}};
+const MENTAH={gayo:'Arabica Gayo',toraja:'Arabica Toraja',robusta:'Robusta Temanggung'};
+/* kap = kg muat gudang, karung = ukuran beli dan potongannya, awet = hari sebelum mutu biji mentah turun */
+const GUDANG={kap:60,karung:[[10,1],[30,.95]],putaran:120,awet:120};
