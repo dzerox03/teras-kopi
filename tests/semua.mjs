@@ -1,0 +1,5 @@
+/* Menjalankan semua berkas uji, yang ringan sekaligus, yang berat satu per satu. Jalankan: node tests/semua.mjs */
+import {spawn} from 'node:child_process';import {readdirSync} from 'node:fs';import {fileURLToPath} from 'node:url';import {availableParallelism} from 'node:os';
+const D=fileURLToPath(new URL('.',import.meta.url)),sendiri=['simpanan.mjs','tamat.mjs','performa.mjs'],q=readdirSync(D).filter(f=>f.endsWith('.mjs')&&f!='semua.mjs');let gagal=0;const n=q.length,ringan=q.filter(f=>!sendiri.includes(f)),berat=q.filter(f=>sendiri.includes(f));
+const satu=f=>new Promise(r=>{let o='';const p=spawn(process.execPath,[D+f]);for(const s of[p.stdout,p.stderr])s.on('data',x=>o+=x);p.on('close',c=>{if(c)gagal++;const l=o.trim().split('\n');console.log(`${c?'GAGAL ':'lulus '} ${f}: ${l[l.length-1]}`);if(c)console.log(l.filter(x=>!x.startsWith('lulus')).slice(0,20).join('\n'));r()})});
+await Promise.all(Array.from({length:Math.min(4,availableParallelism())},async()=>{while(ringan.length)await satu(ringan.shift())}));for(const f of berat)await satu(f);console.log(`${n-gagal} dari ${n} berkas lulus`);process.exit(gagal?1:0);
