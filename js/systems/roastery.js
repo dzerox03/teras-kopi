@@ -6,7 +6,7 @@ const bul3=x=>Math.round(x*1000)/1000;
 const asalLot=l=>LOT[l]?.g||(MENTAH[l]?l:null),namaLot=l=>LOT[l]?.n||MENTAH[l]+' reguler';
 const isiGudang=()=>bul3(Object.values(S.roast.gd).reduce((a,x)=>a+x.k,0)),kapGudang=()=>GUDANG.kap+(punyaAlat('sejuk')?90:0),awetGudang=()=>GUDANG.awet*(punyaAlat('sejuk')?2:1);
 /* lot musiman hanya dijual pada jendelanya; sisa = hari sampai tutup, nanti = hari sampai buka lagi */
-function musimLot(l){const m=LOT[l]?.ms;if(!m)return{ada:true};const t=(S.day-1)%GUDANG.putaran;return t>=m[0]&&t<m[0]+m[1]?{ada:true,sisa:m[0]+m[1]-t}:{ada:false,nanti:(m[0]-t+GUDANG.putaran)%GUDANG.putaran}}
+function musimLot(l){const m=LOT[l]?.ms;if(!m)return{ada:true};const t=(S.day-1)%GUDANG.putaran;return t>=m[0]&&t<m[0]+m[1]+taniMusim(LOT[l].g)?{ada:true,sisa:m[0]+m[1]+taniMusim(LOT[l].g)-t}:{ada:false,nanti:(m[0]-t+GUDANG.putaran)%GUDANG.putaran}}
 const hargaLot=(l,k)=>{const g=asalLot(l);return Math.round(k*green(g)*(LOT[l]?.h||1)*disc(g)*(GUDANG.karung.filter(x=>k>=x[0]).pop()?.[1]??1))};
 const bisaLot=(l,k)=>S.ch>3&&S.phase=='prep'&&!!asalLot(l)&&k>0&&musimLot(l).ada&&isiGudang()+k<=kapGudang()&&S.cash>=hargaLot(l,k);
 function beliLot(l,k){if(!bisaLot(l,k))return false;const c=hargaLot(l,k),x=S.roast.gd[l]||{k:0,c:0,d:S.day},n=x.k+k;S.cash-=c;S.D.buy+=c;S.roast.gd[l]={k:bul3(n),c:(x.c*x.k+c)/n,d:(x.d*x.k+S.day*k)/n};if(LOT[l])S.roast.lot[asalLot(l)]=l;return true}

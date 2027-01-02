@@ -17,3 +17,18 @@ const KOTA={daftar:10,riwayat:10,lulus:60,bagus:85};
 const LAWAN=[['Arga, Kedai Pelabuhan',69],['Nindya, Kopi Stasiun',79],['Bram, Lab Seduh',88]];
 /* hadiah menurut peringkat: u = bagian omzet sehari, r = reputasi, d = reputasi digital, f = tambahan pelanggan (barista) atau peminat menunya (menu) */
 const HADIAHL=[{u:1,r:.08,d:8,f:{barista:1.05,menu:1.35}},{u:.5,r:.04,d:4,f:{barista:1.02,menu:1.15}},{u:.2,r:0,d:2}],LOMBA={hari:20,gelas:3};
+/* Petani datang bergiliran: hari geser + n x tiap, menginap selama lama hari. h = potongan harga biji asalnya per tingkat hubungan, maks = tingkat tertinggi, musim = tambahan hari jual lot musiman mulai tingkat 3 */
+const TANI={ch:3,tiap:45,geser:33,lama:5,h:.015,maks:5,musim:15},PETANI={
+ gayo:{n:'Pak Win',a:'Takengon',k:'Hujan datang terlambat tahun ini, tetapi bunga kopinya lebat.'},
+ toraja:{n:'Ibu Tandi',a:'Toraja Utara',k:'Kami baru membangun rumah jemur, jadi bijinya tidak lagi kena hujan.'},
+ robusta:{n:'Pak Warno',a:'Temanggung',k:'Anak saya sekarang mau ikut memetik. Katanya, kopinya sudah punya nama.'}};
+/* b = biaya dalam bagian omzet sehari, t = tingkat hubungan */
+const SAMBUT={jamu:{n:'Jamu dan dengarkan',b:.1,t:1},dukung:{n:'Bantu alat pascapanen',b:.35,t:2}};
+/* Kegiatan warga. p = kepedulian, k = pelanggan tetap yang ikut kalau sudah Langganan, sibuk = pelanggan kedai hari itu */
+const WARGA={jeda:10,ikut:45},KEGIATAN={
+ kelas:{n:'Kelas seduh gratis',b:.12,p:1,sibuk:.9,k:'mira',x:'Loyalitas pelanggan tetap +2',f:()=>semuaLoyal(2,'ikut kelas seduhmu')},
+ bersih:{n:'Kerja bakti kampung',b:.05,p:1,sibuk:.85,k:'togar',x:'Moral staf +4',f:()=>moralAll(4)},
+ dapur:{n:'Kopi untuk ruang jaga',b:.2,p:2,sibuk:1,k:'fajar',x:'Reputasi +0,03',f:()=>rep(.03)},
+ lansia:{n:'Pagi bersama lansia',b:.2,p:2,sibuk:.95,k:'slamet',x:'Reputasi digital +3',f:()=>{if(S.ch>2)ubahDigital(3)}}};
+/* m = kepedulian minimal, f = pengali pelanggan */
+const PEDULI=[{m:0,n:'Warung biasa',f:1},{m:5,n:'Tetangga baik',f:1.01},{m:12,n:'Kebanggaan warga',f:1.015},{m:22,n:'Jantung kota',f:1.02}];
