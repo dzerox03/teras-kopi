@@ -36,7 +36,6 @@ Urut dari atas ke bawah. Kelompok ini menjadi dasar pemisahan di Tahap 4.
 | antrean sangrai Budi: siap besok pagi, cacat 2% | `rcap`, `askBudi`, `roastReady`, `netNeed`, `autoRoast` |
 | latte art | `artSkill` |
 | sangrai sendiri: turunkan biji di jendela suhu profil | `roastGame` |
-| layar Roastery | `uSangrai` |
 | pilihan cerita Babak 4 | `okDl`, `proBill` |
 | tiap pagi mulai Babak 4 | `day45` |
 | BABAK 5: PETA KOTA, CABANG, FRANCHISE, ENDING | `live5`, `royR`, `assets`, `brDrink`, `brTraf`, `brNeed`, `brQ`, `sendTo`, `netNeedFlag`, `isDel`, `day5`, `brDay`, `bills45`, `fixAll` |
