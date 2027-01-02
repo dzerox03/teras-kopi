@@ -1,4 +1,4 @@
-/* Teras Kopi: naskah adegan (ST), kejadian, dan dilema (EVT). Format langkahnya dijelaskan di ALUR CERITA pada index.html.
+/* Teras Kopi: naskah adegan (ST), kejadian, dan dilema (EVT). Format langkahnya dijelaskan di ALUR CERITA pada js/systems/scene.js.
    Mengubah teks di sini membuat narasinya tidak bersuara sampai direkam ulang. */
 /* ================= NASKAH (dari teras_kopi_narrative_data v6) ================= */
 const ST={

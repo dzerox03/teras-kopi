@@ -1,4 +1,4 @@
-/* Staf: kapasitas, keahlian khusus, dan staf tambahan. Data dasar staf ada di js/data/chapters.js dan index.html (Babak 4).
+/* Staf: kapasitas, keahlian khusus, dan staf tambahan. Data dasar staf ada di js/data/chapters.js dan js/systems/chapter4.js.
    S.staff[k].sp = keahlian khusus (kunci SPESIAL), S.staff[k].sd = hari terakhir keahliannya dipilih. */
 const SPESIAL={
  cepat:{n:'Cepat',d:'Gelas per hari +20%, mutu turun sedikit',cap:1.2,skill:-8},

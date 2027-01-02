@@ -1,0 +1,5 @@
+/* Teras Kopi: kepala halaman, tab, dan render(). */
+const IC={bar:'<path d="M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 11h2a2 2 0 0 1 0 5h-2M8 3v2M12 3v2"/>',ruang:'<path d="M4 20V9l8-5 8 5v11zM9 20v-6h6v6"/>',usaha:'<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 9h6M9 13h6"/>',peta:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>'};
+function render(){if(!S)return;$('hn').textContent=S.name;$('hd').textContent=(S.end?S.end=='ending_1_independen'?'Roastery Legenda':'Mode Endless':'Babak '+S.ch)+', hari '+S.day;$('hc').textContent=short(S.cash);$('hr').innerHTML='<i>★</i> '+rating().toFixed(1).replace('.',',');
+ $('nav').innerHTML=[['bar','Bar'],['ruang','Ruang'],['usaha','Usaha'],['peta','Peta']].map(x=>`<button data-tab="${x[0]}" class="${tab==x[0]?'on':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[x[0]]}</svg>${x[1]}</button>`).join('');
+ $('main').innerHTML=({bar:vBar,ruang:vRuang,usaha:vUsaha,peta:vPeta})[tab]();{const t=document.querySelector('.tabs'),x=t?.querySelector('.on');if(x)t.scrollLeft=x.offsetLeft-t.offsetLeft-(t.clientWidth-x.offsetWidth)/2}drawScene();drawVis();denyutKas();sndI()}

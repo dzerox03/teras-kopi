@@ -1,4 +1,4 @@
-/* Kemampuan pemain: empat jalur, tiga langkah tiap jalur. Dimuat sebelum skrip utama; tampilannya ada di index.html.
+/* Kemampuan pemain: empat jalur, tiga langkah tiap jalur. Dimuat sebelum skrip utama; tampilannya ada di js/ui/business.js.
    S.playerSkills[jalur] = banyaknya langkah yang sudah diambil (0-3), S.skillD = hari terakhir diatur ulang.
    Poin dihitung dari babak dan pencapaian, tidak disimpan, jadi tidak bisa dikumpulkan berulang-ulang.
    Paling banyak 10 poin untuk 16 poin isi pohon, sehingga pemain selalu memilih. */
