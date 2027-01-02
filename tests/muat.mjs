@@ -8,7 +8,8 @@ const kasus={
  'semua berkas di js/ dimuat sekali oleh index.html':()=>{const l=readdirSync(new URL('../js/',import.meta.url),{recursive:true}).filter(f=>f.endsWith('.js')).map(f=>'js/'+f.replaceAll('\\','/'));return l.every(f=>muatan.filter(x=>x==f).length==1)&&muatan[muatan.length-1]=='js/main.js'},
  'nama di tingkat teratas tidak kembar':()=>{const n={};for(const f of muatan)for(const m of readFileSync(new URL('../'+f,import.meta.url),'utf8').matchAll(/^(?:async )?(?:function|const|let) (\w+)/gm))(n[m[1]]??=[]).push(f);const k=Object.entries(n).filter(x=>x[1].length>1);if(k.length)console.log(k.join(' | '));return!k.length},
  'game terbuka tanpa galat':async()=>{const r=await buka();return!r.g.length&&r.t.includes('Lanjutkan')},
- ...Object.fromEntries(['js/main.js','js/core/migration.js','js/systems/economy.js','js/ui/title.js','css/teras.css'].map(f=>[f+' hilang: ada pesan, simpanan utuh',async()=>{const r=await buka(f);return r.t.includes('Muat ulang')&&r.n&&r.s==V}]))
+ ...Object.fromEntries(['js/main.js','js/core/migration.js','js/systems/economy.js','js/ui/title.js','css/teras.css'].map(f=>[f+' hilang: ada pesan, simpanan utuh',async()=>{const r=await buka(f);return r.t.includes('Muat ulang')&&r.n&&r.s==V}])),
+ 'server huruf yang tidak menjawab tidak menahan game':async()=>{const c=await b.newContext(),p=await c.newPage();await p.route('**fonts.g**',()=>{});const t=Date.now();await p.goto(U.href,{waitUntil:'commit'});await p.waitForFunction(()=>document.getElementById('play'),null,{timeout:6000});await c.close();return Date.now()-t<5000}
 };
 let gagal=0;for(const n in kasus){let ok,e='';try{ok=await kasus[n]()}catch(x){e=x.message.split('\n')[0]}if(ok!==true)gagal++;console.log(ok===true?'lulus ':'GAGAL ',n,e)}
 console.log(`${Object.keys(kasus).length-gagal} dari ${Object.keys(kasus).length} lulus`);await b.close();process.exit(gagal?1:0);

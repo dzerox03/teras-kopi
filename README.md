@@ -20,8 +20,13 @@ Tanpa proses build. Kemajuan tersimpan di peramban masing-masing pemain. Simpana
 - `pelanggan.js`: pelanggan tetap, pesanan biasanya, dan ceritanya.
 - `media/`: berkas suara. Folder `css/`, `js/`, dan `media/` harus ikut disalin bersama `index.html`.
 - `docs/struktur.md`: aturan simpanan dan daftar fungsi.
+- `docs/uji-perangkat.md`: perangkat dan konflik simpanan yang sudah diuji, serta daftar coba di HP sungguhan.
 - `tests/semua.mjs`: menjalankan semua uji di bawah ini sekaligus. Jalankan `node tests/semua.mjs`.
 - `tests/tamat.mjs`: memainkan game sampai tamat dengan angka acak tetap, sebagai pembanding sebelum dan sesudah perubahan. Jalankan `node tests/tamat.mjs`.
+- `tests/ekonomi.mjs`: membandingkan bermacam gaya bermain supaya tidak ada strategi yang terlalu kuat. Jalankan `node tests/ekonomi.mjs`.
+- `tests/acak.mjs`: uji simpanan yang dirusak acak. Jalankan `node tests/acak.mjs`.
+- `tests/audio.mjs`: uji berkas suara dan permainan tanpa suara. Jalankan `node tests/audio.mjs`.
+- `tests/perangkat.mjs`: uji bermain dengan sentuhan, layar diputar, dan papan ketik. Jalankan `node tests/perangkat.mjs`.
 - `tests/muat.mjs`: uji pemuatan berkas. Jalankan `node tests/muat.mjs`.
 - `tests/navigasi.mjs`: uji tombol kembali, Esc, fokus, dan pesan galat. Jalankan `node tests/navigasi.mjs`.
 - `tests/tampilan.mjs`: uji ukuran layar, teks besar, kontras, dan gerakan. Jalankan `node tests/tampilan.mjs`.
