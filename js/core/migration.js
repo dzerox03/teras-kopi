@@ -36,6 +36,7 @@ function rapikan(o){const ada=Number.isFinite,obj=x=>!!x&&typeof x=='object'&&!A
  if(o.sc&&!((ST[o.sc.id]||EVT[o.sc.id])&&ada(o.sc.i))){salah('cerita');o.sc=null}if(o.pend&&!EVT[o.pend]){salah('cerita');o.pend=null}if(o.end&&!END[o.end]){salah('cerita');delete o.end}
  for(const k in o.proyek)if(!PROYEK[k]||!(Number.isInteger(o.proyek[k])&&o.proyek[k]>0)){salah('lainnya');delete o.proyek[k]}
  if(o.musim){const m=o.musim;if(!obj(m)||!MUSIM[m.j]||!ada(m.b)){salah('lainnya');o.musim=null}else{angka(m,{n:1,a:o.day,l:0,g:0,k:0,tl:MUS.min,tg:0,om:0,bt:0,tot:0},'lainnya');if(!obj(m.h0))m.h0={};angka(m.h0,{khusus:o.hit.khusus||0,harian:o.hit.harian||0},'lainnya');if(!obj(m.r)||!MUSIM[m.r.j])m.r=null}}
+ rapiRoast(o,salah);
  if('jejak'in o&&!(Array.isArray(o.jejak)&&o.jejak.every(x=>typeof x=='string')))delete o.jejak;
  if(fix.size)o.fix=[...fix];return o}
 /* Simpanan v1: kemajuan dipertahankan, angka dan urutan ceritanya disesuaikan ke rancangan v4. */
