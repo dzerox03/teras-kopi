@@ -20,7 +20,20 @@ const PV={singkat:{n:'Singkat',man:2,su:-2,sst:0,dx:[-.2,.5,.1,-.4],x:'Lebih cer
 const QC={aturan:{semua:{n:'Terima semua',min:0},layak:{n:'Minimal 75',min:75},ketat:{n:'Minimal 84',min:84}},sampel:15000,curah:.55,buruk:.06,besar:10,riwayat:20};
 /* Alat roastery. c = harga, r = perawatan per bulan. Dijual lagi laku separuh harga */
 const ALATR={
- sensor:{n:'Pencatat suhu',c:12e6,r:150000,x:'Hasil Budi lebih seragam.'},
- sortir:{n:'Mesin sortir warna',c:20e6,r:350000,x:'Cacat turun 1%, dan batch tidak rata jauh lebih jarang.'},
- sejuk:{n:'Gudang sejuk',c:14e6,r:250000,x:'Gudang biji mentah muat 150 kg, dan bijinya awet dua kali lebih lama.'},
- drum:{n:'Drum 15 kg',c:32e6,r:900000,x:'Kapasitas Budi +10 kg per hari, dan batch besar tetap rata. Batch di bawah 4 kg justru lebih sulit rata.'}};
+ sensor:{n:'Pencatat suhu',c:8e6,r:100000,x:'Hasil Budi lebih seragam.'},
+ sortir:{n:'Mesin sortir warna',c:12e6,r:200000,x:'Cacat turun 1%, dan batch tidak rata jauh lebih jarang.'},
+ sejuk:{n:'Gudang sejuk',c:9e6,r:150000,x:'Gudang biji mentah muat 150 kg, dan bijinya awet dua kali lebih lama.'},
+ drum:{n:'Drum 15 kg',c:22e6,r:600000,x:'Kapasitas Budi +10 kg per hari, dan batch besar tetap rata. Batch di bawah 4 kg justru lebih sulit rata.'}};
+/* Rak kemasan 250 g di kedai. hr = harga dasar dibanding harga biji pemasok, kem = biaya kantong, laku = bungkus per hari pada mutu 86 dan rating 4,3 */
+const RAK={g:250,hr:1.5,kem:3000,laku:9,harga:{ramah:{n:'Ramah',h:.85,p:1.45},biasa:{n:'Biasa',h:1,p:1},premium:{n:'Premium',h:1.25,p:.6}}};
+/* Kontrak kirim biji tiap 7 hari. k = kg, min = nilai mutu stok terendah, f = harga dibanding harga biji pemasok, drum = butuh Drum 15 kg */
+const KLIEN={
+ kantin:{n:'Kantin Kampus Hijau',b:'robusta',k:8,min:70,f:1.05,x:'Yang penting stabil dan murah.'},
+ senja:{n:'Kedai Senja',b:'blend',k:6,min:75,f:1.06,x:'Kedai kecil yang belum punya mesin sangrai.'},
+ rintisan:{n:'Kantor Rintisan Lokal',b:'blend',k:10,min:82,f:1.1,x:'Dapur kantornya buka sampai malam.'},
+ oleh:{n:'Toko Oleh-oleh Bu Sri',b:'toraja',k:6,min:83,f:1.06,x:'Dijual kepada wisatawan.'},
+ melati:{n:'Hotel Melati',b:'gayo',k:5,min:86,f:1.12,x:'Sarapan hotelnya terkenal.'},
+ nusa:{n:'Jaringan Hotel Nusa',b:'blend',k:30,min:84,f:1.04,drum:1,x:'Partai besar untuk empat hotel.'},
+ kolektor:{n:'Importir Kopi Singapura',b:'gayo',k:20,min:90,f:1.3,drum:1,x:'Hanya mau biji istimewa.'}};
+/* maks = kontrak berjalan, putaran = hari sebelum tawaran berganti, gagal = kali gagal sebelum diputus */
+const KONTR={maks:3,putaran:12,jeda:7,gagal:2,rugi:.04,putus:.06,lunas:.04};
