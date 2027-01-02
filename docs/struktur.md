@@ -25,6 +25,10 @@ Semua skrip biasa dan berbagi satu lingkup, jadi nama fungsi dan konstanta tidak
 - `ask(judul, isi, pilihan)`: pakai `batal` sebagai tindakan pilihan "tidak jadi". Jendelanya otomatis boleh ditutup.
 - `kembali()` di `js/ui/navigation.js` menutup satu lapisan. Jangan memanggil `history` dari tempat lain.
 
+## Pengaturan tampilan
+
+Ukuran teks, kontras, dan gerakan ada di `TAMPIL` (`js/ui/settings.js`), disimpan di kunci `teras-kopi-tampilan` pada perangkat, bukan di simpanan kedai. Gayanya di akhir `css/teras.css`. Ukuran teks memakai `zoom` pada isi layar, jadi tampilan baru harus tetap muat di lebar 320 piksel dengan teks terbesar. `tests/tampilan.mjs` memeriksanya.
+
 ## Fungsi hasil pemisahan index.html
 
 | Berkas | Fungsi |
@@ -45,6 +49,6 @@ Semua skrip biasa dan berbagi satu lingkup, jadi nama fungsi dan konstanta tidak
 | `js/ui/map.js` | `vPeta`, `lamp`, `END`, `roaster`, `sack`, `back4`, `pin`, `cityMap`, `lapLalu`, `kartuJaringan`, `kelolaCabang`, `vKota` |
 | `js/ui/navigation.js` | `IC`, `render`, `kembali`, `posisi`, `jagaKembali`, `mundur` |
 | `js/ui/actions.js` | `ACT` |
-| `js/ui/settings.js` | `sndI`, `panelSuara` |
+| `js/ui/settings.js` | `sndI`, `TAMPIL`, `gerakSedikit`, `pasangTampil`, `aturTampil`, `panelAtur` |
 | `js/ui/title.js` | `kartuRusak`, `titleCard`, `start`, `FIX`, `resume` |
 | `js/main.js` | `galatT` |

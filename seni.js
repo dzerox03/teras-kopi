@@ -149,4 +149,5 @@ function suaraKini(){if(!S||!started)return;const c=S.sc,buka=S.phase=='open',de
 const IRAMA={tik:48,cari:400};let ulang=new Set(),tikT=0,cariT=0;
 function iramaHemat(t){const d=t-tikT;if(d<IRAMA.tik)return;tikT=t;
  if(t-cariT>IRAMA.cari){cariT=t;for(const a of ulang)if(!a.effect?.target?.isConnected||a.playState!='paused')ulang.delete(a);for(const a of document.getAnimations())if(a.playState=='running'&&a.effect?.getTiming().iterations===Infinity){a.pause();ulang.add(a)}}
- const tutup=modalOn(),s=$('sheet');for(const a of ulang)if(!tutup||s.contains(a.effect?.target))a.currentTime+=Math.min(d,250)}
+ const tutup=modalOn(),s=$('sheet');/* gerakan yang sudah dibatalkan jangan digeser, karena itu menghidupkannya lagi */
+ for(const a of ulang)if(a.playState!='paused')ulang.delete(a);else if(!tutup||s.contains(a.effect?.target))a.currentTime+=Math.min(d,250)}
