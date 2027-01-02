@@ -19,6 +19,12 @@ Catatan kerja untuk Teras Kopi 2.1. Daftar fungsi diperbarui setelah pemisahan `
 
 Semua skrip biasa dan berbagi satu lingkup, jadi nama fungsi dan konstanta tidak boleh kembar di berkas mana pun. Urutannya ada di `index.html`: data, sistem, inti, tampilan, lalu `js/main.js` paling akhir. Kode yang langsung berjalan saat dimuat (misalnya `SCN.push` dan `Object.assign(CHO, ...)`) hanya boleh memakai nama dari berkas yang lebih dulu dimuat. Kalau satu berkas gagal dimuat, `index.html` menampilkan pesan dan `js/main.js` tidak memulai permainan.
 
+## Jendela dan tombol kembali
+
+- `modal(isi, tutup)`: beri `tutup` kalau jendela boleh ditutup begitu saja. Tombol `#ok`, ✕, ketukan di luar, Esc, dan tombol kembali perangkat lalu memakai fungsi yang sama. Tanpa `tutup`, pemain harus memilih salah satu tombolnya (adegan cerita, laporan hari, dilema).
+- `ask(judul, isi, pilihan)`: pakai `batal` sebagai tindakan pilihan "tidak jadi". Jendelanya otomatis boleh ditutup.
+- `kembali()` di `js/ui/navigation.js` menutup satu lapisan. Jangan memanggil `history` dari tempat lain.
+
 ## Fungsi hasil pemisahan index.html
 
 | Berkas | Fungsi |
@@ -27,7 +33,7 @@ Semua skrip biasa dan berbagi satu lingkup, jadi nama fungsi dan konstanta tidak
 | `js/systems/brew.js` | `age`, `tasteP`, `base`, `has`, `startBrew`, `setBean`, `pullT` |
 | `js/systems/scene.js` | `SCN`, `TRANS`, `moralAll`, `CHO`, `EVPRE`, `ROLL`, `lines`, `sopOpen`, `nextScene`, `checkScene`, `playScene`, `endScene`, `WHO` |
 | `js/systems/day.js` | `dayStart`, `morning`, `prep`, `handCups`, `openShop`, `fillQ`, `wpick`, `makeOrder`, `tetapBuka`, `adegan`, `bijiCocok`, `pesananTetap`, `catatTamu`, `KHUSUS`, `jadiKhusus`, `tipC`, `RV`, `stars`, `scoreFx`, `sell`, `serve`, `staffQ`, `staffWork`, `cons`, `inc`, `settle`, `closeShop`, `nextDay`, `sopMenus`, `simDay`, `skipDays` |
-| `js/ui/components.js` | `modalOn`, `modal`, `closeM`, `ask`, `potret`, `angkaTanda`, `catatan`, `daftarKata`, `persenF`, `sl`, `baris2` |
+| `js/ui/components.js` | `modalOn`, `batal`, `kunciFokus`, `fokus`, `tandai`, `modal`, `closeM`, `ask`, `potret`, `angkaTanda`, `catatan`, `daftarKata`, `persenF`, `sl`, `baris2` |
 | `js/ui/scene.js` | `autoT`, `stepOn`, `runScene`, `tokohBicara`, `IK`, `alatCerita`, `sceneBrew`, `card`, `confirmMove`, `unlock`, `HOOK`, `move` |
 | `js/ui/brew.js` | `nextStep`, `STEP`, `press`, `release`, `end`, `capLangkah`, `lt`, `drawVis`, `uapT`, `finish`, `FM`, `vSet`, `vAct` |
 | `js/systems/chapter4.js` | `BUDI`, `PF`, `wd`, `crit`, `F`, `staffList`, `aura`, `disc`, `cst`, `green`, `greenOf`, `roastCost`, `tasteOf`, `mixIn`, `compat`, `roastFx`, `rcap`, `askBudi`, `roastReady`, `netNeed`, `autoRoast`, `artSkill`, `okDl`, `proBill`, `day45` |
@@ -37,8 +43,8 @@ Semua skrip biasa dan berbagi satu lingkup, jadi nama fungsi dan konstanta tidak
 | `js/ui/room.js` | `kartuPencapaian`, `kartuKeputusan`, `statusTamu`, `bukuTamu`, `profilTamu`, `gayaBuka`, `kartuGaya`, `vRuang` |
 | `js/ui/business.js` | `uPasar`, `vUsaha`, `uStok`, `uMenu`, `uSop`, `uAlat`, `uSkill`, `uRiset`, `uStaf`, `uLap` |
 | `js/ui/map.js` | `vPeta`, `lamp`, `END`, `roaster`, `sack`, `back4`, `pin`, `cityMap`, `lapLalu`, `kartuJaringan`, `kelolaCabang`, `vKota` |
-| `js/ui/navigation.js` | `IC`, `render` |
+| `js/ui/navigation.js` | `IC`, `render`, `kembali`, `posisi`, `jagaKembali`, `mundur` |
 | `js/ui/actions.js` | `ACT` |
 | `js/ui/settings.js` | `sndI`, `panelSuara` |
 | `js/ui/title.js` | `kartuRusak`, `titleCard`, `start`, `FIX`, `resume` |
-| `js/main.js` | sambungan kejadian peramban |
+| `js/main.js` | `galatT` |

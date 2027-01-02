@@ -23,6 +23,7 @@ Tanpa proses build. Kemajuan tersimpan di peramban masing-masing pemain. Simpana
 - `tests/semua.mjs`: menjalankan semua uji di bawah ini sekaligus. Jalankan `node tests/semua.mjs`.
 - `tests/tamat.mjs`: memainkan game sampai tamat dengan angka acak tetap, sebagai pembanding sebelum dan sesudah perubahan. Jalankan `node tests/tamat.mjs`.
 - `tests/muat.mjs`: uji pemuatan berkas. Jalankan `node tests/muat.mjs`.
+- `tests/navigasi.mjs`: uji tombol kembali, Esc, fokus, dan pesan galat. Jalankan `node tests/navigasi.mjs`.
 - `tests/simpanan.mjs`: uji ketahanan simpanan. Jalankan `node tests/simpanan.mjs` (butuh Playwright).
 - `tests/roastery.mjs`: uji roastery. Jalankan `node tests/roastery.mjs`.
 - `tests/kota.mjs`: uji aktivitas kota. Jalankan `node tests/kota.mjs`.
