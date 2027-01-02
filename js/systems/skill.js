@@ -33,5 +33,5 @@ const tangan=()=>HANDS+(bisa('barista',3)?14:0),mutuSendiri=()=>bisa('barista',1
 const umurSusu=()=>bisa('manajemen',1)?6:4,biayaServis=()=>Math.round(CH[S.ch].svc*(bisa('manajemen',1)?.75:1));
 const lelah=()=>bisa('manajemen',2)?7:9,naikLatih=()=>bisa('manajemen',2)?8:6,alurF=()=>bisa('manajemen',3)?1.08:1;
 const bijiF=()=>(bisa('negosiasi',1)?.94:1)*(punya('kebun')?.92:1),bahanF=()=>bisa('negosiasi',3)?.88:1;
-const tetapUtama=()=>CH[S.ch].fix.map(([n,v])=>[n,bisa('negosiasi',2)?Math.round(v*.94):v]);
+const tetapUtama=()=>CH[S.ch].fix.map(([n,v])=>[n,bisa('negosiasi',2)?Math.round(v*.94):v]).concat(rawatRoast()?[['Perawatan alat roastery',rawatRoast()]]:[]);
 const sapaF=()=>bisa('pemasaran',1)?1:0,hematPromo=()=>bisa('pemasaran',2)?.6:1,kabarF=()=>(bisa('pemasaran',3)?1.04:1)*(punya('panggung')?1.05:1);

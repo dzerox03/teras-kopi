@@ -18,3 +18,9 @@ const PV={singkat:{n:'Singkat',man:2,su:-2,sst:0,dx:[-.2,.5,.1,-.4],x:'Lebih cer
 /* Cek mutu. min = nilai batch terendah yang boleh masuk stok. Batch yang ditolak dijual sebagai biji curah.
    sampel = biaya per batch, buruk = peluang batch tidak rata, besar = kg mulai sulit rata, riwayat = jumlah batch yang dicatat */
 const QC={aturan:{semua:{n:'Terima semua',min:0},layak:{n:'Minimal 75',min:75},ketat:{n:'Minimal 84',min:84}},sampel:15000,curah:.55,buruk:.06,besar:10,riwayat:20};
+/* Alat roastery. c = harga, r = perawatan per bulan. Dijual lagi laku separuh harga */
+const ALATR={
+ sensor:{n:'Pencatat suhu',c:12e6,r:150000,x:'Hasil Budi lebih seragam.'},
+ sortir:{n:'Mesin sortir warna',c:20e6,r:350000,x:'Cacat turun 1%, dan batch tidak rata jauh lebih jarang.'},
+ sejuk:{n:'Gudang sejuk',c:14e6,r:250000,x:'Gudang biji mentah muat 150 kg, dan bijinya awet dua kali lebih lama.'},
+ drum:{n:'Drum 15 kg',c:32e6,r:900000,x:'Kapasitas Budi +10 kg per hari, dan batch besar tetap rata. Batch di bawah 4 kg justru lebih sulit rata.'}};
