@@ -1,4 +1,4 @@
-/* Tugas harian dan mingguan, serta pencapaian. Dimuat sebelum skrip utama; tampilannya ada di index.html.
+/* Tugas harian dan mingguan, serta pencapaian. Dimuat sebelum skrip utama; tampilannya ada di js/ui/bar.js dan js/ui/room.js.
    S.dailyQuests = [{id, n, s}] tugas hari ini, S.qw = {id, n, s, d} tugas minggu ini sampai hari d.
    n = kemajuan, s = 1 kalau selesai. Hadiah diberikan otomatis sekali, dan tugas yang lewat tidak ada hukumannya.
    S.achievements[id] = hari didapat. Pencapaian hanya lencana, tidak pernah menjadi syarat maju.

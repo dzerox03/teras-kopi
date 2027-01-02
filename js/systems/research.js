@@ -1,4 +1,4 @@
-/* Riset kopi: percobaan resep, teknik, alat, dan produk kemasan mulai Babak 3. Dimuat sebelum skrip utama; tampilannya ada di index.html.
+/* Riset kopi: percobaan resep, teknik, alat, dan produk kemasan mulai Babak 3. Dimuat sebelum skrip utama; tampilannya ada di js/ui/business.js.
    Tiap riset punya tiga takaran (1-5). Takaran yang paling disukai pelanggan diacak sekali per permainan dan dicari lewat percobaan.
    S.research[id] = {t: takaran ideal, u: takaran yang sedang dipasang, n: jumlah percobaan, l: hasil terakhir {u, s, k}, b: hasil terbaik {u, s}, q: mutu yang dipakai atau 0, uq: takaran yang dipakai}.
    S.risetD = hari percobaan terakhir; hanya satu percobaan per hari. */

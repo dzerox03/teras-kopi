@@ -1,4 +1,4 @@
-/* Akhir cerita: penentu ending, jejak pilihan pemain, dan album ending. Dimuat sebelum skrip utama. Gambar dan hadiah tiap ending ada di END pada index.html.
+/* Akhir cerita: penentu ending, jejak pilihan pemain, dan album ending. Dimuat sebelum skrip utama. Gambar dan hadiah tiap ending ada di END pada js/ui/map.js.
    S.jejak = kalimat epilog yang ditulis sekali saat tamat. Album disimpan per perangkat, terpisah dari simpanan kedai. */
 const mitraBaik=()=>Object.keys(S.br).filter(k=>S.br[k].t=='fr'&&S.br[k].o<=S.day&&(S.br[k].q||0)>=80).length;
 /* urutan penting: jalur kemitraan hanya untuk yang sengaja memilih lebih banyak mitra daripada cabang sendiri */

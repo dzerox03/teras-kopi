@@ -1,0 +1,45 @@
+/* Teras Kopi: menampilkan adegan cerita dan bagian yang dimainkan di dalamnya. */
+let autoT=null;const stopAuto=()=>{if(autoT){clearTimeout(autoT);autoT=null}};
+function stepOn(){stopAuto();S.sc.i++;save();runScene()}
+function runScene(){stopAuto();const c=S.sc,L=lines(c);let x=L[c.i];if(!x)return endScene();if(x[0]=='f'){x=x.slice(1).find(b=>b[0].every(k=>S.flag[k])&&!b[1].some(k=>S.flag[k]))?.[2];if(!x)return stepOn()}
+ const more=c.i<L.length-1,skip=more&&L.slice(c.i+1).some(y=>'svnf'.includes(y[0]));
+ const lewati=()=>{stopAuto();let i=c.i+1;while(L[i]&&!'hc'.includes(L[i][0]))i++;c.i=i;save();runScene()};
+ const show=(h,y,siapa,teks)=>{const P=gambarPanggung(c,L,y);if(!modalOn()||$('pgg')?.dataset.latar!==c.id+P.kunci){modal(`<div id="pgg" class="${P.n>2?'ramai':''}" data-latar="${c.id+P.kunci}"><svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${P.svg}</svg><div class="alat"></div></div><div id="dlg"></div>`);$('sheet').classList.add('cerita')}else diam();
+  tokohBicara(P,y);alatCerita(()=>ucapkan());$('dlg').innerHTML=`<div class="isi" aria-live="polite">${h}</div><div class="row">${skip?'<button id="sk">Lewati adegan</button>':''}<button class="pri big grow" id="go">Lanjut</button></div>`;$('sheet').scrollTop=0;
+  $('go').onclick=stepOn;if(!$('kartu'))$('go').focus({preventScroll:true});if(skip)$('sk').onclick=lewati;
+  const di=c.id+c.i,masih=()=>S.sc&&S.sc.id+S.sc.i==di&&modalOn()&&$('pgg'),ucapkan=()=>{stopAuto();mulutSampai=siapa=='narator'?0:performance.now()+Math.min(5000,teks.length*45);bicara(siapa,teks,ada=>{stopAuto();autoT=setTimeout(()=>{autoT=null;if(SET.auto&&masih())stepOn()},ada?600:Math.max(2200,teks.length*62))})};
+  suaraKini();if(y[0]!='s'){const b=y[0]=='n'?'kabar':isyarat(teks);if(b)bunyi(b,.7)}$('kartu')?tundaan=()=>masih()&&ucapkan():ucapkan()};
+ const say=(w,t,a)=>show(`<h2>${WHO[w]}</h2>${a?`<p class="sm">${a}</p>`:''}<p class="say" style="margin-top:4px">${t}</p>`,['s',w,t],w,t);
+ if(x[0]=='v')return show(`<p class="nar">${x[1]}</p>`,x,'narator',x[1]);
+ if(x[0]=='n'){if(c.id=='ch1_sc2_tamu_pertama'&&!S.flag.raka_paid){S.flag.raka_paid=1;S.cash+=25000;save();render()}return show(`<div class="card" style="margin:0;background:var(--brass)"><p class="say" style="font-weight:700">${x[1]}</p></div>`,x,'narator',x[1])}
+ if(x[0]=='s')return say(x[1],x[2],x[3]);
+ if(x[0]=='b'){const b=(c.score||0)>=x[1]?x[2]:x[3];return say(b[0],b[1],b[2])}
+ if(x[0]=='c'){const l=CHO[c.id]?.l||EVT[c.id].c,no=q=>q[1][1]>S.cash||q[1][3]&&!q[1][3]();let o=pilihanKe(c.id).map((e,k)=>[l[k],e,k]);if(o.every(q=>q[1][1]>S.cash))o.push(['Lewatkan tawaran ini',['Kas belum cukup',0,()=>{}],99]);
+  modal(`<h2>Pilihanmu</h2><p class="sm">Kas ${rp(S.cash)}</p><div class="stack" style="margin-top:12px">${o.map((q,i)=>`<button class="big opt" data-i="${i}" ${no(q)?'disabled':''}>${q[0]}<span>${q[1][0]}${q[1][1]>S.cash?' (kas belum cukup)':no(q)?' ('+q[1][4]+')':''}</span></button>`).join('')}</div>`);
+  $('sheet').querySelectorAll('[data-i]').forEach(e=>e.onclick=()=>{const q=o[+e.dataset.i];resolveEvent(c.id,q[2],q[1]);c.k=q[2];stepOn()});return}
+ HOOK[x[1]]()}
+/* tokoh yang sedang bicara maju sedikit, mulutnya bergerak, dan rautnya mengikuti kalimat */
+function tokohBicara(P,y){const w=y[0]=='s'?y[1]:'';mulutKini=0;document.querySelectorAll('#pgg svg>[data-w]').forEach(g=>{const e=g.dataset.w!=w?'':S.sc.id.startsWith('ending')?'senang':raut(y[2]),d=g.dataset.e||'';if(e!=d){g.dataset.e=e;g.innerHTML=P.orang(g.dataset.w,e)}const mb=g.querySelector('.mb');if(mb){mb.style.opacity=0;mb.style.transform='';mb.previousElementSibling.style.opacity=1}g.classList.remove('bicara');if(g.dataset.w==w){void g.getBoundingClientRect();g.classList.add('bicara')}});
+ const t=$('telp');if(t){t.innerHTML=P.telp||P.hp?bingkaiPonsel(P.telp?w:''):'';t.querySelector('[data-w]')?.classList.add('bicara')}}
+const IK={ulang:'<path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/>',suara:'<path d="M4 10v4h4l5 4V6L8 10zM17 9a4 4 0 0 1 0 6"/>',bisu:'<path d="M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4"/>'};
+function alatCerita(ulang){const a=document.querySelector('#pgg .alat'),nyala=!mute&&SET.narasi>0;a.innerHTML=`${nyala?`<button id="nu" aria-label="Putar ulang narasi"><svg viewBox="0 0 24 24">${IK.ulang}</svg></button>`:''}<button id="ns" aria-label="Narasi suara nyala atau mati" aria-pressed="${nyala}"><svg viewBox="0 0 24 24">${nyala?IK.suara:IK.bisu}</svg></button><button id="na" class="${SET.auto?'on':''}" aria-pressed="${SET.auto}">Otomatis</button>`;
+ if($('nu'))$('nu').onclick=ulang;$('ns').onclick=()=>{stopAuto();if(nyala){SET.narasi=0;diam()}else{if(mute)aturBisu(false);SET.narasi=1}aturVolume();simpanSet();sndI();suaraKini();alatCerita(ulang);if(!nyala||SET.auto)ulang()};$('na').onclick=()=>{stopAuto();SET.auto=!SET.auto;simpanSet();alatCerita(ulang);if(SET.auto&&!ucap)ulang()}}
+/* ---- bagian yang dimainkan di dalam adegan ---- */
+const sceneBrew=(o,s)=>{closeM();tab='bar';startBrew({free:1,scene:1,q:1,p:1,sw:'normal',t:null,...o},s)};
+const card=(t,rows,p)=>`<h2>${t}</h2><div class="card"><table>${rows.map(r=>`<tr class="${r[2]||''}"><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div>${p?`<p style="margin-top:12px">${p}</p>`:''}`;
+function confirmMove(html,yes,fn){modal(html+`<div class="stack" style="margin-top:16px"><button class="pri big" id="go">${yes}</button><button class="big" id="no">Nanti dulu</button></div>`);$('go').onclick=fn;$('no').onclick=()=>{S.sc=null;closeM();save(1);render()}}
+function unlock(html,fn){modal(html+'<button class="pri big" id="go" style="margin-top:16px">Lanjut</button>');$('go').onclick=()=>{fn?.();stepOn()}}
+const HOOK={
+ hadiah_tamu:()=>{const k=S.sc.id.split('_')[1],T=TETAP[k];pesta($('sheet'));unlock(`<h2>${T.hd[0]}</h2><p class="sm">Hadiah dari ${T.n}</p><div class="card"><p>${T.hd[1]}</p></div>`,()=>{if(S.flag['tamu_'+k])return;S.flag['tamu_'+k]=1;if(k=='fajar')fx('spec',1.1,1e5);if(k=='mira')rep(.15);if(k=='rini')S.flag.resep_pandan=1;if(k=='wati')S.flag.resep_jahe=1})},
+ unlock_ch1_kunci_sop:()=>{const r=S.sc.rec;unlock(`<h2>Kunci SOP terbuka</h2><p style="margin-top:8px">Resep dengan mutu 85 ke atas bisa dikunci sebagai preset pribadimu. Setelannya terpasang otomatis saat menyeduh lagi. Kamu butuh minimal satu SOP untuk pindah ke ruko nanti.</p>${r?`<div class="card"><h3>Resep Raka tadi layak dikunci</h3><p class="sm">Japanese Iced V60, mutu ${r.q}.</p><button id="lk" style="margin-top:8px;background:var(--brass)">Kunci jadi SOP</button></div>`:''}`,()=>{S.flag.kunci_sop=1});if(r)$('lk').onclick=e=>{S.sop.iced={...r};save();e.target.textContent='SOP tersimpan';e.target.disabled=true;bunyi('cap')}},
+ tutorial_v60_hot:()=>sceneBrew({m:'v60',tut:1},{b:'gayo',g:5,t:93,x:15}),
+ first_order_raka_iced_v60:()=>sceneBrew({nm:'Raka',m:'iced',t:'ringan'},{b:'gayo'}),
+ ch3_nadia_first_cappuccino:()=>sceneBrew({nm:'Nadia',m:'latte',t:'imbang',nadia:1}),
+ unlock_ch2_espresso_and_ledger:()=>unlock(card('Terbuka di Babak 2',[['Es Kopi Susu Aren','Rp20.000'],['Americano','Rp18.000'],['Biji House Blend 70/30','Baru'],['Stok & HPP per gelas','Buku usaha']],'Espresso: tamping merata, lalu hentikan saat hasilnya dua kali dosis. Idealnya 15 g jadi 30 ml dalam 25–28 detik.')),
+ ch2_first_queue_challenge:()=>unlock('<h2>Ujian antrean pertama</h2><p style="margin-top:8px">Buka kedai dan layani Dimas bersama pelanggan lain. Bar di atas kepala mereka menunjukkan sisa kesabaran.</p>',()=>{S.vip=1;S.flag.met_dimas=1}),
+ unlock_ch3_sop_staff_and_latte_art:()=>unlock(card('Terbuka di Babak 3',[['Latte / Cappuccino','Rp25.000'],['Pastry pendamping','Rp22.000'],['Latte art: hati','Baru'],['SOP dijalankan barista','Otomatis'],['Laba/Rugi bulanan','Buku usaha'],['Rekrut staf','Buku usaha']],'Dimas mulai bekerja, gaji Rp2.800.000 per bulan. Staf hanya membuat menu yang punya SOP. Rekrut Sari juga supaya pelanggan ramai terlayani.'),()=>{if(!S.staff.dimas)hire('dimas');S.flag.dimas_hired=1}),
+ confirm_move_ch2:()=>confirmMove(card('Pindah ke teras?',[['Tabungan dipakai',rp(5e6)],['Cicilan pemasok (Rp1 jt per bulan)',rp(1e7)],['Mesin, gerobak, dan bahan awal',rp(-12e6)],['Kas untuk mulai',rp(S.cash-5e6+3e6),'t']],'Biaya Babak 2 ditagih tiap 30 hari: sewa, listrik, promosi, dan cicilan.'),'Pindah ke teras',()=>move(2,-2e6,'Cicilan mesin & gerobak')),
+ confirm_move_ch3_ruko:()=>confirmMove(card('Pindah ke ruko?',[['Tabungan dipakai',rp(4e7)],['Cicilan mesin (Rp1 jt per bulan)',rp(1e7)],['Renovasi, mesin, dan etalase',rp(-42e6)],['Kas untuk mulai',rp(S.cash-32e6),'t']],'Sewa ruko Rp6.500.000 per bulan, ditambah gaji staf.'),'Pindah ke ruko',()=>move(3,-32e6,'Cicilan mesin komersial'))};
+function move(ch,d,n){S.seen[S.sc.id]=1;S.sc=null;S.flag['unlock_chapter_'+ch]=1;S.cash+=d;if(n)S.debt.push({n,left:1e7,pay:1e6});S.ch=ch;S.cd=1;S.xs=null;S.rev=S.rev.slice(-12);S.health=100;S.svcD=S.day;S.fx=S.fx.filter(x=>x.b-x.a>1000);S.lm=null;S.mon=newMon();if(ch>3)for(const k in S.staff)S.staff[k].hd=S.day;
+ if(ch==2){stockIn('blend',1000,5);S.milk=[{n:25,d:S.day}];S.syr+=25;S.pack+=50}
+ closeM();kartuBabak(ch);prep()}
