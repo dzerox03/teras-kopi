@@ -9,9 +9,9 @@ Tanpa proses build. Kemajuan tersimpan di peramban masing-masing pemain. Simpana
 ## Isi berkas
 
 - `index.html`: jalannya permainan dan tampilan.
-- `js/data/`: biji, menu, dan harga (`recipes.js`), babak, alat, dan staf (`chapters.js`), naskah cerita dan kejadian (`story.js`), kejadian bercabang (`events.js`), serta kedai pesaing (`competitors.js`).
+- `js/data/`: biji, menu, dan harga (`recipes.js`), babak, alat, dan staf (`chapters.js`), naskah cerita dan kejadian (`story.js`), kejadian bercabang (`events.js`), kedai pesaing (`competitors.js`), serta kehidupan pelanggan tetap (`customers.js`).
 - `js/core/`: keadaan permainan (`state.js`), migrasi simpanan (`migration.js`), serta penyimpanan dan cadangan (`save.js`).
-- `js/systems/`: aturan permainan per sistem. Loyalitas pelanggan tetap (`customer.js`), akibat pilihan di kejadian (`event.js`), tugas dan pencapaian (`quest.js`), persaingan (`competitor.js`), tren, promosi, dan reputasi digital (`market.js`), staf dan kapasitas (`employee.js`), kemampuan pemain (`skill.js`), riset kopi (`research.js`), penampilan pemain dan kedai (`custom.js`), cabang: manajer, kebijakan, sumber biji, kemitraan, dan pembukuan (`expansion.js`), musim dan proyek di Mode Endless (`endless.js`), dan penentu akhir cerita, jejak pilihan, serta album (`ending.js`).
+- `js/systems/`: aturan permainan per sistem. Loyalitas pelanggan tetap (`customer.js`), rutinitas mereka (`routine.js`), akibat pilihan di kejadian (`event.js`), tugas dan pencapaian (`quest.js`), persaingan (`competitor.js`), tren, promosi, dan reputasi digital (`market.js`), staf dan kapasitas (`employee.js`), kemampuan pemain (`skill.js`), riset kopi (`research.js`), penampilan pemain dan kedai (`custom.js`), cabang: manajer, kebijakan, sumber biji, kemitraan, dan pembukuan (`expansion.js`), musim dan proyek di Mode Endless (`endless.js`), dan penentu akhir cerita, jejak pilihan, serta album (`ending.js`).
 - `seni.js`: ilustrasi dan animasi (SVG dan CSS, tanpa berkas gambar).
 - `suara.js`: musik, suasana, efek, dan narasi.
 - `pelanggan.js`: pelanggan tetap, pesanan biasanya, dan ceritanya.
