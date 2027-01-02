@@ -6,8 +6,8 @@ import {createRequire} from 'node:module';import {execSync} from 'node:child_pro
 const muat=()=>{for(const d of[import.meta.url,execSync('npm root -g').toString().trim()+'/'])try{return createRequire(d)('playwright')}catch(e){}throw Error('Playwright belum terpasang')};
 const {chromium}=muat(),U=process.env.GAME?pathToFileURL(process.env.GAME+'/index.html').href:new URL('../index.html',import.meta.url).href,arg=process.argv.slice(2),rinci=arg.includes('--rinci');
 const A=['kampus','taman','perkantoran','wisata'];
-/* roast = memakai alat, rak kemasan, dan kontrak roastery. err = ketidaktepatan seduhan, play = bagian hari yang dimainkan sendiri, n = hari sekali lewati, war/inv/dim/fr = pilihan di empat dilema */
-const GAYA={mandiri:{err:.4,play:.2,n:7,war:1,inv:1,dim:1,fr:2,open:A,max:4},ekuitas:{err:.6,play:.15,n:7,war:0,inv:0,dim:0,fr:0,open:A,max:4},kasar:{err:2.6,play:.3,n:7,war:0,inv:1,dim:2,fr:2,open:A,max:4},pasif:{err:.5,play:0,n:7,war:1,inv:1,dim:0,fr:2,open:A,max:4},pemanggang:{err:.4,play:.2,n:7,war:1,inv:1,dim:1,fr:2,open:A,max:4,roast:2},rajin:{err:.4,play:.7,n:3,war:1,inv:1,dim:1,fr:2,open:A,max:4}};
+/* kota = ikut semua acara kota. roast = memakai alat, rak kemasan, dan kontrak roastery. err = ketidaktepatan seduhan, play = bagian hari yang dimainkan sendiri, n = hari sekali lewati, war/inv/dim/fr = pilihan di empat dilema */
+const GAYA={mandiri:{err:.4,play:.2,n:7,war:1,inv:1,dim:1,fr:2,open:A,max:4},ekuitas:{err:.6,play:.15,n:7,war:0,inv:0,dim:0,fr:0,open:A,max:4},kasar:{err:2.6,play:.3,n:7,war:0,inv:1,dim:2,fr:2,open:A,max:4},pasif:{err:.5,play:0,n:7,war:1,inv:1,dim:0,fr:2,open:A,max:4},pemanggang:{err:.4,play:.2,n:7,war:1,inv:1,dim:1,fr:2,open:A,max:4,roast:2},warga:{err:.4,play:.2,n:7,war:1,inv:1,dim:1,fr:2,open:A,max:4,kota:1},rajin:{err:.4,play:.7,n:3,war:1,inv:1,dim:1,fr:2,open:A,max:4}};
 /* dijalankan di dalam halaman */
 function pasang(){
 /* gambar dan gerakan tidak perlu dihitung, hanya aturan mainnya */
@@ -27,6 +27,7 @@ window.SIM=(pol,maxd=1500)=>{let _s=pol.benih||1,_t=1.8e12;Math.random=()=>{_s=_
   if(S.ch==5&&S.phase=='prep'&&!S.sc){if(!S.gsD||S.day-S.gsD>20){const k=act('own')[0];if(k){guest(k);let g=0;while(B&&g++<9)ideal();closeM()}}
    for(const k of pol.open){if(!S.br[k]&&S.cash>=capex(k)+DIST[k].wc+20e6&&Object.keys(S.br).length<pol.max){openBr(k);$('sheet').querySelector('[data-i="0"]').click();log.push('buka '+k+' h'+S.day);break}}
    for(const k in S.staff)if(S.staff[k].skill<82&&S.cash>2e7)ACT.train({s:k})}
+  if(pol.kota&&S.phase=='prep')for(const id of acaraBuka()){const d=bukaDaftar(id);if(d&&STAN[pol.stan||'lengkap']&&sopKota().length){const m=sopKota().sort((a,b)=>hasilStan(id,b,'lengkap',d).s-hasilStan(id,a,'lengkap',d).s)[0];if(S.cash>biayaStan(id,'lengkap')*3)daftarStan(id,m,'lengkap')}}
   if(pol.roast&&S.ch>3&&S.phase=='prep'){if(pol.roast>1&&S.cash>4e7)for(const k of['sensor','sortir','drum'])if(S.cash>ALATR[k].c+3e7)beliAlatR(k);aturQc('layak');for(const o of tawaranK())if(KLIEN[o.k].min<87)ambilKontrak(o.k);aturRak(S.beans.gayo.g>0?'gayo':'blend','biasa')}
   if(ready()&&(S.ch<5||S.day>=(pol.end||0))){advance();scenes();if(S.sc)throw Error('stuck '+JSON.stringify(S.sc));continue}
   if(S.cd%30==1&&S.lm&&S.ch>3&&!rm[S.day]){rm[S.day]=1;log.push('h'+S.day+' bln: omzet '+short(S.lm.sales)+' laba '+short(S.lm.sales+(S.lm.roy||0)-S.lm.cogs-S.lm.waste-S.lm.fix-S.lm.wage-S.lm.svc-S.lm.oth)+' kas '+short(S.cash)+' r'+rating().toFixed(2)+' q'+Math.round(S.lastQ))}
