@@ -690,7 +690,9 @@ $('main').addEventListener('pointerdown',e=>{if(e.target.id=='act'){e.preventDef
 for(const x of['pointerup','pointercancel'])addEventListener(x,release);
 $('main').addEventListener('contextmenu',e=>{if(e.target.id=='act')e.preventDefault()});
 addEventListener('keydown',e=>{if(e.code=='Space'&&A&&!modalOn()){e.preventDefault();if(!e.repeat)press()}});addEventListener('keyup',e=>{if(e.code=='Space'&&A){e.preventDefault();release()}});
-addEventListener('blur',()=>{release()});document.addEventListener('visibilitychange',()=>{if(document.hidden){quiet();if(started)save(1)}else push()});
+addEventListener('blur',()=>{release()});document.addEventListener('visibilitychange',()=>{if(document.hidden){quiet();if(started)save(1)}else{aktifkan();push()}});
+/* tab ini dipakai lagi: ambil alih simpanan, dan muat yang terbaru kalau tab lain sudah melanjutkannya */
+addEventListener('pageshow',e=>{if(e.persisted)aktifkan()});addEventListener('focus',()=>aktifkan());for(const x of['pointerdown','keydown','click'])document.addEventListener(x,e=>{if(aktifkan()){e.stopPropagation();e.preventDefault()}},true);
 function sndI(){$('snd').innerHTML=`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M4 10v4h4l5 4V6L8 10z"/>${mute?'<path d="M17 10l4 4M21 10l-4 4"/>':'<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>'}</svg>`}
 $('snd').onclick=panelSuara;
 function panelSuara(){const g=(k,l)=>`<label class="atur"><span>${l}</span><b class="num" id="v_${k}">${Math.round(SET[k]*100)}%</b><input type="range" id="a_${k}" min="0" max="100" step="5" value="${Math.round(SET[k]*100)}"></label>`;
