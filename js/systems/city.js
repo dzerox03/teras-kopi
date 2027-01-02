@@ -2,7 +2,7 @@
    S.kota.ikut[id] = {d: hari acara, m: menu, p: kunci STAN, u: omzet sehari saat mendaftar}; S.kota.log = riwayat [{id, d, s: nilai, u: untung, t: kabar}].
    Untuk lomba: {d, c, u, m: menu} atau {d, c, u, o: 'aku' atau kunci staf, siap: 1 pada hari lomba}. S.kota.juara = jumlah juara pertama.
    Hasilnya dihitung dari pilihan pemain tanpa angka acak, jadi nilai yang ditampilkan sebelum acara sama dengan hasilnya kalau tidak ada yang berubah. */
-const kotaAwal=()=>({ikut:{},log:[],juara:0});
+const kotaAwal=()=>({ikut:{},log:[],juara:0,tani:{},taniD:0,peduli:0,wargaD:0});
 const jadwalKe=(id,d=S.day)=>{const A=AGENDA[id];return A.geser+A.tiap*Math.max(0,Math.ceil((d-A.geser)/A.tiap))},urutanKe=(id,d)=>Math.round((d-AGENDA[id].geser)/AGENDA[id].tiap);
 /* tema tiap acara memakai daftar tren yang sama dengan pasar */
 const temaAcara=(id,d)=>{const l=Object.keys(TREN);return l[Math.floor(acakBatch(urutanKe(id,d)*13+Object.keys(AGENDA).indexOf(id),50)*l.length)]};
@@ -39,8 +39,24 @@ function umumkan(id,x,r,nama){const A=AGENDA[id],s=jumlahNilai(r),L=lawanLomba(i
  const f=H?.f?.[A.j];catatKota({id,d:x.d,s,u:u-x.c,p,t:`${A.n}: ${nama} peringkat ${p+1} dengan nilai ${s}${H?`, hadiah ${rp(u)}`:''}${f?`. ${A.j=='menu'?'Peminat '+MENU[x.m].n:'Pelanggan'} +${Math.round((f-1)*100)}% selama ${LOMBA.hari} hari`:''}.`});return{s,p,u,L,r}}
 /* dipanggil sesudah pemain menyeduh tiga gelas */
 function selesaiTampil(id,nilai){const x=S.kota.ikut[id];if(!x?.siap)return null;delete S.kota.ikut[id];return umumkan(id,x,rincianAku(nilai),'kamu')}
+/* ---- petani ---- S.kota.tani[asal] = tingkat hubungan, S.kota.taniD = hari kunjungan terakhir yang sudah ditanggapi */
+const hubTani=g=>S.kota.tani[g]||0;
+/* kunjungan yang sedang berlangsung atau yang berikutnya: {g, d: hari datang, ada} */
+function kunjungan(d=S.day){const n=Math.max(0,Math.ceil((d-TANI.lama+1-TANI.geser)/TANI.tiap)),a=TANI.geser+n*TANI.tiap;return{g:Object.keys(PETANI)[n%3],d:a,ada:S.ch>=TANI.ch&&d>=a}}
+const biayaSambut=k=>bulatU(uang(1)*SAMBUT[k].b),bisaSambut=k=>{const v=kunjungan();return S.phase=='prep'&&!!SAMBUT[k]&&v.ada&&S.kota.taniD<v.d&&S.cash>=biayaSambut(k)};
+function sambutPetani(k){if(!bisaSambut(k))return false;const c=biayaSambut(k),g=kunjungan().g;S.cash-=c;S.mon.oth+=c;S.kota.taniD=S.day;S.kota.tani[g]=Math.min(TANI.maks,hubTani(g)+SAMBUT[k].t);return true}
+/* pengali harga biji. House Blend yang dibeli jadi memakai perbandingan 70/30 */
+const taniF=b=>b=='blend'?.7*taniF('robusta')+.3*taniF('gayo'):1-TANI.h*hubTani(b),taniMusim=g=>hubTani(g)>=3?TANI.musim:0;
+/* ---- kegiatan warga ---- S.kota.peduli = jumlah kepedulian, S.kota.wargaD = hari kegiatan terakhir */
+const tingkatPeduli=()=>PEDULI.filter(t=>S.kota.peduli>=t.m).length-1,pedF=()=>PEDULI[tingkatPeduli()].f,jantungKota=()=>tingkatPeduli()==PEDULI.length-1;
+const biayaWarga=k=>bulatU(uang(1)*KEGIATAN[k].b),temanWarga=k=>{const t=KEGIATAN[k].k;return S.tetap[t]?.n>1&&loyal(t)>=WARGA.ikut&&!berhenti(t)?t:null};
+const jedaWarga=()=>S.kota.wargaD?Math.max(0,S.kota.wargaD+WARGA.jeda-S.day):0,bisaWarga=k=>S.ch>1&&S.phase=='prep'&&!!KEGIATAN[k]&&!jedaWarga()&&S.cash>=biayaWarga(k);
+/* mengembalikan {naik: nama tingkat baru atau '', t: pelanggan tetap yang ikut} */
+function adakanWarga(k){if(!bisaWarga(k))return null;const K=KEGIATAN[k],c=biayaWarga(k),t=temanWarga(k),a=tingkatPeduli();S.cash-=c;S.mon.oth+=c;S.kota.wargaD=S.day;S.kota.peduli+=K.p+(t?1:0);K.f();if(K.sibuk<1)fx('all',K.sibuk,1);if(t)ubahLoyal(t,5,['ikut '+K.n.toLowerCase()],false);
+ const b=tingkatPeduli();return{naik:b>a?PEDULI[b].n:'',t}}
 function rapiKota(o,salah){const r=o.kota,ada=Number.isFinite,obj=x=>!!x&&typeof x=='object'&&!Array.isArray(x),a=kotaAwal();
  for(const k in a)if(!(k in r))r[k]=a[k];else if(Array.isArray(a[k])?!Array.isArray(r[k]):typeof a[k]!=typeof r[k]||typeof a[k]=='object'&&!obj(r[k])||typeof a[k]=='number'&&!ada(r[k])){salah('lainnya');r[k]=a[k]}
  for(const id in r.ikut){const x=r.ikut[id];if(!AGENDA[id]||!obj(x)||!ikutSah(id,x)){salah('lainnya');delete r.ikut[id]}}
+ for(const g in r.tani)if(!PETANI[g]||!ada(r.tani[g])||r.tani[g]<0||r.tani[g]>TANI.maks){salah('lainnya');delete r.tani[g]}
  const l=r.log.filter(x=>obj(x)&&AGENDA[x.id]&&[x.d,x.s,x.u].every(ada)&&typeof x.t=='string');if(l.length<r.log.length){salah('lainnya');r.log=l}}
 const ikutSah=(id,x)=>[x.d,x.c,x.u].every(Number.isFinite)&&(AGENDA[id].j=='barista'?x.o=='aku'||!!STAFF[x.o]:!!MENU[x.m]&&(!!AGENDA[id].j||!!STAN[x.p]));

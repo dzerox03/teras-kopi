@@ -22,7 +22,7 @@ const PROYEK={
  panggung:{n:'Panggung Teras',c:350e6,b:3,x:'Pelanggan +5%.'},
  baca:{n:'Rumah Baca Bu Laras',c:400e6,b:4,x:'Moral dasar staf +8.'},
  beasiswa:{n:'Beasiswa Teras',c:250e6,b:2,x:'Satu anak kota ini bersekolah sampai lulus. Bisa diulang.',u:1}};
-const punya=id=>!!S.proyek[id]&&!!S.end,biayaProyek=id=>PROYEK[id].c+(PROYEK[id].u?50e6*(S.proyek[id]||0):0);
+const punya=id=>!!S.proyek[id]&&!!S.end,biayaProyek=id=>Math.round((PROYEK[id].c+(PROYEK[id].u?50e6*(S.proyek[id]||0):0))*(jantungKota()?.9:1));
 const bisaProyek=id=>!!S.end&&!!S.musim&&S.phase=='prep'&&!!PROYEK[id]&&(PROYEK[id].u||!S.proyek[id])&&S.musim.bt>=PROYEK[id].b&&S.cash>=biayaProyek(id);
 function bangunProyek(id){if(!bisaProyek(id))return false;S.cash-=biayaProyek(id);S.musim.bt-=PROYEK[id].b;S.proyek[id]=(S.proyek[id]||0)+1;return true}
 const GELAR=[[0,'Kedai Kenangan'],[6,'Kebanggaan Kampung'],[15,'Ikon Kota'],[30,'Warisan Nusantara'],[50,'Legenda Hidup']];
